@@ -38,6 +38,11 @@ from app.tariff_engine.engine import TariffEngine
 from app.services.cleaner import ReadingValidator
 from app.services.weather import OpenMeteoClient
 from app.api.auth import router as auth_router
+from app.api.b2b import router as b2b_router
+from app.api.iot import router as iot_router
+from app.api.notifications import router as notifications_router
+from app.api.billing import router as billing_router
+from app.api.admin_tariffs import router as admin_tariffs_router
 
 app = FastAPI(
     title="Tiered Utility Tariff Arbitrage & Disaggregation Predictor API",
@@ -46,6 +51,11 @@ app = FastAPI(
 )
 
 app.include_router(auth_router)
+app.include_router(b2b_router)
+app.include_router(iot_router)
+app.include_router(notifications_router)
+app.include_router(billing_router)
+app.include_router(admin_tariffs_router)
 
 # Global exception handler so that serverless errors return detailed JSON instead of crashing
 @app.exception_handler(Exception)
