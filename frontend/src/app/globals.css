@@ -3,117 +3,118 @@
 @tailwind utilities;
 
 :root {
-  --background: #fbfbfc;
-  --foreground: #111111;
-  --apple-black: #000000;
-  --apple-border: rgba(0, 0, 0, 0.08);
-  --apple-border-strong: rgba(0, 0, 0, 0.12);
-  --apple-dock-bg: rgba(255, 255, 255, 0.82);
-  --apple-dock-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.08), 0 0 1px 1px rgba(0, 0, 0, 0.04);
+  --background: #f6f5f0;
+  --foreground: #141a17;
+  --grid-ink: #0f2922;
+  --grid-forest: #163d33;
+  --grid-border: #e4e2da;
+  --grid-border-strong: #d0cdc2;
+  --grid-amber: #d97706;
+  --grid-teal: #0d9488;
 }
 
 body {
   color: var(--foreground);
   background-color: var(--background);
   min-height: 100vh;
-  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-family: var(--font-sans), system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  letter-spacing: -0.012em;
+  letter-spacing: -0.014em;
 }
 
-/* Apple-style pill navigation bar */
+/* Tabular figures for all numeric telemetry & LKR currency */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Grounded Architectural Floating Navigation Bar */
 .apple-pill-nav {
-  background: rgba(255, 255, 255, 0.88);
-  backdrop-filter: blur(28px);
-  -webkit-backdrop-filter: blur(28px);
-  border: 1px solid rgba(0, 0, 0, 0.08);
-  border-radius: 9999px;
-  box-shadow: 0 16px 36px -12px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--grid-border);
+  border-radius: 16px;
+  box-shadow:
+    0 10px 30px -10px rgba(15, 41, 34, 0.10),
+    0 1px 2px rgba(15, 41, 34, 0.04);
 }
 
-/* Apple black button */
+/* Primary Deep Forest Action Button */
 .apple-btn-black {
-  background-color: #000000;
+  background-color: var(--grid-ink);
   color: #ffffff;
-  border-radius: 9999px;
+  border-radius: 12px;
   font-weight: 600;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  letter-spacing: -0.01em;
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 2px 8px rgba(15, 41, 34, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 .apple-btn-black:hover {
-  background-color: #1f1f1f;
+  background-color: var(--grid-forest);
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 6px 16px rgba(15, 41, 34, 0.22);
 }
 .apple-btn-black:active {
   transform: translateY(0);
 }
 
-/* Secondary frosted pill button */
+/* Secondary Paper-Bordered Action Button */
 .apple-btn-secondary {
-  background-color: rgba(0, 0, 0, 0.04);
-  color: #1a1a1a;
-  border: 1px solid rgba(0, 0, 0, 0.07);
-  border-radius: 9999px;
+  background-color: #ffffff;
+  color: var(--grid-ink);
+  border: 1px solid var(--grid-border-strong);
+  border-radius: 12px;
   font-weight: 600;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: all 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 1px 2px rgba(15, 41, 34, 0.04);
 }
 .apple-btn-secondary:hover {
-  background-color: rgba(0, 0, 0, 0.08);
-  border-color: rgba(0, 0, 0, 0.12);
+  background-color: #efece4;
+  border-color: #bcb8aa;
 }
 
-/* macOS Frosted Glass Dock Container */
+/* Primary Ledger Card Container */
 .apple-dock-card {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(32px);
-  -webkit-backdrop-filter: blur(32px);
-  border: 1px solid rgba(255, 255, 255, 0.9);
-  border-radius: 28px;
-  box-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.05);
-}
-
-/* Sub-card with ultra subtle glass */
-.apple-sub-card {
-  background: rgba(255, 255, 255, 0.75);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  background: #ffffff;
+  border: 1px solid var(--grid-border);
   border-radius: 20px;
-  box-shadow: 0 4px 20px -4px rgba(0, 0, 0, 0.03);
+  box-shadow:
+    0 16px 40px -16px rgba(15, 41, 34, 0.10),
+    0 1px 3px rgba(15, 41, 34, 0.04);
 }
 
-/* Hero Landscape Wallpaper Backdrop Gradient */
+/* Sub-card / Telemetry Inset Tile */
+.apple-sub-card {
+  background: #faf9f5;
+  border: 1px solid var(--grid-border);
+  border-radius: 14px;
+  box-shadow: 0 1px 2px rgba(15, 41, 34, 0.02);
+}
+
+/* Engineering Paper Grid + Warm Daylight Backdrop */
 .hero-scenic-backdrop {
-  background: 
-    radial-gradient(ellipse 90% 65% at 50% -15%, rgba(255, 225, 185, 0.35) 0%, rgba(255, 255, 255, 0) 70%),
-    radial-gradient(ellipse 70% 50% at 50% 25%, rgba(220, 235, 245, 0.45) 0%, rgba(255, 255, 255, 0) 80%),
-    linear-gradient(180deg, #faf7f2 0%, #f4f6f8 40%, #ffffff 100%);
+  background-color: #f6f5f0;
+  background-image:
+    radial-gradient(ellipse 80% 45% at 50% -10%, rgba(13, 148, 136, 0.09) 0%, transparent 70%),
+    radial-gradient(ellipse 60% 40% at 85% 15%, rgba(217, 119, 6, 0.07) 0%, transparent 65%),
+    linear-gradient(to right, rgba(15, 41, 34, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 41, 34, 0.035) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
 }
 
-/* Subtle notch for the live preview widget */
+/* Subtle telemetry header badge */
 .notch-pill {
-  background-color: #000000;
-  border-radius: 0 0 18px 18px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  background-color: var(--grid-ink);
+  border-radius: 0 0 14px 14px;
+  box-shadow: 0 4px 12px rgba(15, 41, 34, 0.15);
 }
 
-/* Typography styles */
+/* Editorial Hero Display Title */
 .apple-hero-title {
-  font-size: clamp(2.5rem, 6vw, 4.25rem);
+  font-size: clamp(2.5rem, 5.5vw, 4.25rem);
   font-weight: 800;
-  line-height: 1.08;
-  letter-spacing: -0.04em;
-  color: #000000;
-}
-
-.apple-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: #111111;
-  letter-spacing: -0.01em;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: var(--grid-ink);
 }

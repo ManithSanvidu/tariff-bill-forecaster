@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Tiered Utility Tariff Predictor | Sri Lanka",
-  description: "Predict end-of-month electricity and water bills, avoid slab jumps, and save with Anti-Slab Alerts.",
+  title: "TariffIQ | Smart Utility Tariff & Bill Forecaster",
+  description:
+    "Predict end-of-month electricity and water bills in Sri Lanka, avoid costly tariff slab jumps, and optimize household energy costs.",
 };
 
 export default function RootLayout({
@@ -13,7 +14,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased">{children}</body>
+      <body className="font-sans antialiased bg-[#F6F5F0] text-[#141A17] selection:bg-[#0F2922] selection:text-white">
+        {children}
+      </body>
     </html>
   );
 }
