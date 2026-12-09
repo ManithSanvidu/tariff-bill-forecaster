@@ -548,7 +548,7 @@ export default function Home() {
             }`}
           >
             <span>{t.tabPreferences}</span>
-            {weeklyReminder && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />}
+            {weeklyReminder && <Bell className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
           </button>
         </div>
 
@@ -783,20 +783,20 @@ export default function Home() {
           {/* TAB 2: TRENDS & WEATHER OVERLAY */}
           {activeTab === "trends" && (
             <div className="apple-dock-card p-6 sm:p-8 space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-base font-bold text-black">{t.historicalTrends}</h3>
+                  <h3 className="text-base font-bold text-[#0F2922]">{t.historicalTrends}</h3>
                   <p className="text-xs text-gray-500 mt-0.5">
                     {t.historicalSubtitle}
                   </p>
                 </div>
-                <div className="flex items-center space-x-3 text-xs">
-                  <span className="flex items-center space-x-1.5 text-black font-semibold">
-                    <span className="w-2.5 h-2.5 rounded-full bg-black inline-block" />
+                <div className="flex flex-wrap items-center gap-3 text-xs">
+                  <span className="flex items-center space-x-1.5 text-[#0F2922] font-semibold">
+                    <TrendingUp className="w-3.5 h-3.5 text-[#0F2922]" />
                     <span>{t.unitsLabel}</span>
                   </span>
-                  <span className="flex items-center space-x-1.5 text-amber-500 font-semibold">
-                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block" />
+                  <span className="flex items-center space-x-1.5 text-amber-600 font-semibold">
+                    <CloudSun className="w-3.5 h-3.5 text-amber-500" />
                     <span>{t.tempLabel}</span>
                   </span>
                 </div>
@@ -894,7 +894,11 @@ export default function Home() {
 
                 <div className="pt-3 border-t border-black/[0.06] flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="flex items-center space-x-2 text-gray-600">
-                    <span className={`w-2 h-2 rounded-full ${weeklyReminder ? "bg-emerald-500" : "bg-gray-400"}`} />
+                    {weeklyReminder ? (
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    ) : (
+                      <Bell className="w-3.5 h-3.5 text-gray-400 shrink-0" />
+                    )}
                     <span>{weeklyReminder ? t.weeklyReminderStatusOn : t.weeklyReminderStatusOff}</span>
                   </div>
 
