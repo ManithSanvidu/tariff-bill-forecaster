@@ -360,27 +360,27 @@ export default function Home() {
 
   return (
     <main className="min-h-screen p-4 sm:p-8 flex items-center justify-center font-sans hero-scenic-backdrop">
-      {/* Outer macOS Dock Window Frame */}
-      <div className="w-full max-w-5xl apple-dock-card overflow-hidden shadow-2xl relative">
+      {/* Outer Ledger Frame */}
+      <div className="w-full max-w-5xl apple-dock-card overflow-hidden relative">
 
-        {/* macOS Dock Title Bar */}
-        <div className="bg-white/60 backdrop-blur-md px-5 py-3 border-b border-black/[0.06] flex items-center justify-between select-none">
-          <div className="flex items-center space-x-2">
-            <div className="w-6 h-6 rounded-lg bg-black text-white flex items-center justify-center text-xs font-bold">
+        {/* Top Utility Bar */}
+        <div className="bg-[#FAF9F5] px-4 sm:px-6 py-3.5 border-b border-[#E4E2DA] flex flex-wrap items-center justify-between gap-3 select-none">
+          <div className="flex items-center space-x-2.5">
+            <div className="w-7 h-7 rounded-lg bg-[#0F2922] text-white flex items-center justify-center text-xs font-bold shadow-xs">
               <Zap className="w-3.5 h-3.5 fill-white" />
             </div>
-            <span className="text-xs font-bold text-black tracking-tight uppercase">
+            <span className="text-xs font-extrabold text-[#0F2922] tracking-tight uppercase">
               {t.utilityArbitrage}
             </span>
           </div>
 
-          <div className="flex items-center space-x-3">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             {/* Utility Selector */}
-            <div className="bg-black/5 p-0.5 rounded-full flex text-xs font-medium">
+            <div className="bg-[#EFECE4] p-0.5 rounded-xl border border-[#E4E2DA] flex text-xs font-medium">
               <button
                 onClick={() => setUtility("electricity")}
-                className={`px-3 py-1 rounded-full flex items-center space-x-1 transition-all ${
-                  utility === "electricity" ? "bg-white text-black shadow-sm font-bold" : "text-gray-500 hover:text-black"
+                className={`px-3 py-1 rounded-lg flex items-center space-x-1 transition-all ${
+                  utility === "electricity" ? "bg-white text-[#0F2922] shadow-xs font-bold" : "text-[#5C6660] hover:text-[#0F2922]"
                 }`}
               >
                 <Zap className="w-3 h-3 text-amber-500 fill-amber-500" />
@@ -388,18 +388,18 @@ export default function Home() {
               </button>
               <button
                 onClick={() => setUtility("water")}
-                className={`px-3 py-1 rounded-full flex items-center space-x-1 transition-all ${
-                  utility === "water" ? "bg-white text-black shadow-sm font-bold" : "text-gray-500 hover:text-black"
+                className={`px-3 py-1 rounded-lg flex items-center space-x-1 transition-all ${
+                  utility === "water" ? "bg-white text-[#0F2922] shadow-xs font-bold" : "text-[#5C6660] hover:text-[#0F2922]"
                 }`}
               >
-                <Droplets className="w-3 h-3 text-blue-500" />
+                <Droplets className="w-3 h-3 text-[#0D9488]" />
                 <span>{t.water}</span>
               </button>
             </div>
 
             <button
               onClick={() => setIsAddModalOpen(true)}
-              className="apple-btn-black px-3.5 py-1.5 text-xs flex items-center space-x-1.5 shadow-sm"
+              className="apple-btn-black px-3.5 py-1.5 text-xs flex items-center space-x-1.5"
             >
               <PlusCircle className="w-3.5 h-3.5" />
               <span>{t.addReading}</span>
@@ -408,59 +408,61 @@ export default function Home() {
         </div>
 
         {/* User / Household Profile Header */}
-        <div className="p-6 bg-white/70 border-b border-black/[0.06] flex flex-wrap items-center justify-between gap-4">
+        <div className="p-4 sm:p-6 bg-white border-b border-[#E4E2DA] flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center space-x-3.5">
-            <div className="w-11 h-11 rounded-2xl bg-black text-white flex items-center justify-center font-bold text-sm shadow-sm">
+            <div className="w-11 h-11 rounded-xl bg-[#0F2922] text-white flex items-center justify-center font-mono font-bold text-sm shadow-xs shrink-0">
               LK
             </div>
             <div>
-              <div className="flex items-center space-x-2">
-                <h1 className="text-base font-extrabold text-black">{t.household}: {householdId}</h1>
-                <span className="text-[11px] font-semibold bg-black/5 text-black px-2.5 py-0.5 rounded-full border border-black/10">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-sm sm:text-base font-extrabold text-[#0F2922] font-mono tabular-nums">
+                  {t.household}: {householdId}
+                </h1>
+                <span className="text-[11px] font-semibold bg-[#FAF9F5] text-[#0F2922] px-2.5 py-0.5 rounded-lg border border-[#E4E2DA]">
                   {currentUser?.district || "Colombo"} ({currentUser?.provider || "CEB"})
                 </span>
-                <span className="text-[11px] font-bold uppercase bg-black text-white px-2.5 py-0.5 rounded-full">
+                <span className="text-[11px] font-bold uppercase bg-[#0F2922] text-white px-2.5 py-0.5 rounded-lg">
                   {language === "si" ? "සිංහල" : language === "ta" ? "தமிழ்" : "English"}
                 </span>
               </div>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p className="text-xs text-[#5C6660] mt-0.5 font-mono tabular-nums">
                 Pseudonymous Telemetry ID • Weather Location: 6.92°N, 79.86°E
               </p>
             </div>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
             {currentUser && (
-              <span className="hidden sm:inline-block text-xs font-semibold text-gray-700 bg-black/5 border border-black/10 px-3 py-1.5 rounded-full">
+              <span className="hidden sm:inline-block text-xs font-semibold text-[#0F2922] bg-[#FAF9F5] border border-[#E4E2DA] px-3 py-1.5 rounded-lg">
                 {currentUser.name}
               </span>
             )}
             <Link
               href="/"
-              className="px-3.5 py-1.5 rounded-full border border-black/10 bg-white hover:bg-black/5 text-xs font-semibold text-black shadow-sm transition"
+              className="px-3.5 py-1.5 rounded-lg border border-[#E4E2DA] bg-white hover:bg-[#FAF9F5] text-xs font-semibold text-[#0F2922] transition"
             >
               {t.backToHome}
             </Link>
             <button
               onClick={fetchData}
               disabled={loading}
-              className="px-3.5 py-1.5 rounded-full border border-black/10 bg-white hover:bg-black/5 text-xs font-semibold text-black flex items-center space-x-1.5 shadow-sm transition"
+              className="px-3.5 py-1.5 rounded-lg border border-[#E4E2DA] bg-white hover:bg-[#FAF9F5] text-xs font-semibold text-[#0F2922] flex items-center space-x-1.5 transition"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-black ${loading ? "animate-spin" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-[#0F2922] ${loading ? "animate-spin" : ""}`} />
               <span>{t.refresh}</span>
             </button>
             <button
               onClick={() => setActiveTab(activeTab === "settings" ? "dashboard" : "settings")}
-              className={`p-2 rounded-full border ${
-                activeTab === "settings" ? "bg-black text-white border-black" : "border-black/10 bg-white hover:bg-black/5 text-black"
-              } shadow-sm transition`}
+              className={`p-2 rounded-lg border ${
+                activeTab === "settings" ? "bg-[#0F2922] text-white border-[#0F2922]" : "border-[#E4E2DA] bg-white hover:bg-[#FAF9F5] text-[#0F2922]"
+              } transition`}
               title="Preferences & Localization"
             >
               <Settings className="w-3.5 h-3.5" />
             </button>
             <button
               onClick={() => handleLogout(false)}
-              className="px-3.5 py-1.5 rounded-full border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-semibold shadow-sm flex items-center space-x-1.5 transition"
+              className="px-3.5 py-1.5 rounded-lg border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-700 text-xs font-semibold flex items-center space-x-1.5 transition"
               title={t.logoutBtn}
             >
               <LogOut className="w-3.5 h-3.5" />
@@ -517,38 +519,38 @@ export default function Home() {
           </div>
         )}
 
-        {/* Tab Navigation Pill Bar */}
-        <div className="px-6 py-3 bg-white/50 border-b border-black/[0.06] flex space-x-2 text-xs font-semibold">
+        {/* Tab Navigation Bar */}
+        <div className="px-4 sm:px-6 py-3 bg-[#FAF9F5] border-b border-[#E4E2DA] flex overflow-x-auto space-x-2 text-xs font-semibold">
           <button
             onClick={() => setActiveTab("dashboard")}
-            className={`px-4 py-1.5 rounded-full transition ${
+            className={`px-4 py-1.5 rounded-lg whitespace-nowrap transition ${
               activeTab === "dashboard"
-                ? "bg-black text-white shadow-sm"
-                : "text-gray-600 hover:text-black"
+                ? "bg-[#0F2922] text-white shadow-xs"
+                : "text-[#5C6660] hover:text-[#0F2922] hover:bg-white/80"
             }`}
           >
             {t.tabForecaster}
           </button>
           <button
             onClick={() => setActiveTab("trends")}
-            className={`px-4 py-1.5 rounded-full transition ${
+            className={`px-4 py-1.5 rounded-lg whitespace-nowrap transition ${
               activeTab === "trends"
-                ? "bg-black text-white shadow-sm"
-                : "text-gray-600 hover:text-black"
+                ? "bg-[#0F2922] text-white shadow-xs"
+                : "text-[#5C6660] hover:text-[#0F2922] hover:bg-white/80"
             }`}
           >
             {t.tabTrends}
           </button>
           <button
             onClick={() => setActiveTab("settings")}
-            className={`px-4 py-1.5 rounded-full transition flex items-center space-x-1.5 ${
+            className={`px-4 py-1.5 rounded-lg whitespace-nowrap transition flex items-center space-x-1.5 ${
               activeTab === "settings"
-                ? "bg-black text-white shadow-sm"
-                : "text-gray-600 hover:text-black"
+                ? "bg-[#0F2922] text-white shadow-xs"
+                : "text-[#5C6660] hover:text-[#0F2922] hover:bg-white/80"
             }`}
           >
             <span>{t.tabPreferences}</span>
-            {weeklyReminder && <Bell className="w-3.5 h-3.5 text-emerald-500 shrink-0" />}
+            {weeklyReminder && <Bell className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
           </button>
         </div>
 
@@ -640,103 +642,103 @@ export default function Home() {
               {/* Top Summary KPI Cards */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
-                {/* 1. Month-End Units Prediction Card */}
-                <div className="apple-dock-card p-6 flex flex-col justify-between">
-                  <div className="flex items-center justify-between text-gray-400 text-xs font-semibold">
-                    <span className="uppercase tracking-wider text-[11px] text-gray-500">{t.projectedMonthEndUnits}</span>
-                    <Zap className="w-4 h-4 text-black fill-black" />
+                {/* 1. Projected Month-End Units Card */}
+                <div className="apple-dock-card p-5 sm:p-6 flex flex-col justify-between border-t-2 border-t-[#0F2922]">
+                  <div className="flex items-center justify-between text-xs font-semibold">
+                    <span className="uppercase tracking-wider text-[11px] text-[#5C6660]">{t.projectedMonthEndUnits}</span>
+                    <Zap className="w-4 h-4 text-[#0F2922] fill-[#0F2922]" />
                   </div>
                   <div className="mt-3 flex items-baseline space-x-2">
-                    <span className="text-3xl font-black text-black tracking-tight">
+                    <span className="text-3xl font-extrabold font-mono tabular-nums text-[#0F2922] tracking-tight">
                       {projection?.has_readings === false
                         ? "0"
                         : `${Math.round(projection?.projection.units_low ?? 0)} to ${Math.round(projection?.projection.units_high ?? 0)}`}
                     </span>
-                    <span className="text-xs font-semibold text-gray-500">{t.unitsKwh}</span>
+                    <span className="text-xs font-semibold text-[#5C6660]">{t.unitsKwh}</span>
                   </div>
-                  <div className="mt-3 text-xs text-gray-600 bg-black/5 p-2.5 rounded-xl flex items-center justify-between">
+                  <div className="mt-3 text-xs text-[#5C6660] bg-[#FAF9F5] border border-[#E4E2DA] p-2.5 rounded-xl flex items-center justify-between gap-2">
                     <span>
-                      <span className="font-semibold text-gray-700">Likely Median:</span>{" "}
-                      <strong className="text-black">
+                      <span className="font-semibold">Likely Median:</span>{" "}
+                      <strong className="text-[#0F2922] font-mono tabular-nums">
                         {projection?.has_readings === false ? "0.0 kWh (Fresh)" : `${projection?.projection.units_likely ?? "0.0"} kWh`}
                       </strong>
                     </span>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-black bg-white px-2 py-0.5 rounded-md shadow-2xs">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F2922] bg-white border border-[#E4E2DA] px-2 py-0.5 rounded-md">
                       {projection?.has_readings === false ? "Awaiting Data" : "80% Interval"}
                     </span>
                   </div>
                 </div>
 
                 {/* 2. Projected Month-End Bill Card (Deterministic Tariff Engine) */}
-                <div className="apple-dock-card p-6 flex flex-col justify-between">
-                  <div className="flex items-center justify-between text-gray-400 text-xs font-semibold">
-                    <span className="uppercase tracking-wider text-[11px] text-gray-500">{t.projectedBill}</span>
-                    <TrendingUp className="w-4 h-4 text-emerald-600" />
+                <div className="apple-dock-card p-5 sm:p-6 flex flex-col justify-between border-t-2 border-t-[#0D9488]">
+                  <div className="flex items-center justify-between text-xs font-semibold">
+                    <span className="uppercase tracking-wider text-[11px] text-[#5C6660]">{t.projectedBill}</span>
+                    <TrendingUp className="w-4 h-4 text-[#0D9488]" />
                   </div>
                   <div className="mt-3 flex items-baseline space-x-2">
-                    <span className="text-2xl sm:text-3xl font-black text-black tracking-tight">
+                    <span className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-[#0F2922] tracking-tight">
                       {projection?.has_readings === false
                         ? "Rs. 0"
                         : `Rs. ${Math.round(projection?.projection.bill_low_lkr ?? 0).toLocaleString()} – Rs. ${Math.round(projection?.projection.bill_high_lkr ?? 0).toLocaleString()}`}
                     </span>
                   </div>
-                  <div className="mt-3 text-xs text-emerald-900 bg-emerald-50/80 p-2.5 rounded-xl border border-emerald-200/80 flex items-center justify-between">
+                  <div className="mt-3 text-xs text-emerald-950 bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-200/80 flex items-center justify-between gap-2">
                     <span>
                       <span className="font-semibold">Likely Bill:</span>{" "}
-                      <strong>
+                      <strong className="font-mono tabular-nums">
                         {projection?.has_readings === false
                           ? "Rs. 0 (No usage yet)"
                           : `Rs. ${projection?.projection.bill_likely_lkr.toLocaleString() ?? "0"}`}
                       </strong>
                     </span>
-                    <span className="text-[10px] text-emerald-800 font-bold uppercase tracking-wider bg-white px-2 py-0.5 rounded-md">Deterministic</span>
+                    <span className="text-[10px] text-emerald-800 font-bold uppercase tracking-wider bg-white border border-emerald-200 px-2 py-0.5 rounded-md">Deterministic</span>
                   </div>
                 </div>
 
                 {/* 3. Cycle Progress & Run-rate */}
-                <div className="apple-dock-card p-6 flex flex-col justify-between">
-                  <div className="flex items-center justify-between text-gray-400 text-xs font-semibold">
-                    <span className="uppercase tracking-wider text-[11px] text-gray-500">{t.cycleElapsed}</span>
-                    <Calendar className="w-4 h-4 text-black" />
+                <div className="apple-dock-card p-5 sm:p-6 flex flex-col justify-between border-t-2 border-t-[#D97706]">
+                  <div className="flex items-center justify-between text-xs font-semibold">
+                    <span className="uppercase tracking-wider text-[11px] text-[#5C6660]">{t.cycleElapsed}</span>
+                    <Calendar className="w-4 h-4 text-[#D97706]" />
                   </div>
                   <div className="mt-3 flex items-baseline space-x-2">
-                    <span className="text-3xl font-black text-black tracking-tight">
+                    <span className="text-3xl font-extrabold font-mono tabular-nums text-[#0F2922] tracking-tight">
                       {projection?.days_elapsed ?? 0}
                     </span>
-                    <span className="text-xs font-semibold text-gray-500">
+                    <span className="text-xs font-semibold text-[#5C6660] font-mono tabular-nums">
                       / 30 {t.days} ({projection?.remaining_days ?? 30} {t.daysLeft})
                     </span>
                   </div>
-                  <div className="mt-3 text-xs text-gray-600 bg-black/5 p-2 rounded-xl">
-                    <span className="font-semibold text-gray-700">{t.recordedToDate}:</span>{" "}
-                    <strong className="text-black">{projection?.units_so_far ?? 0} units</strong>
+                  <div className="mt-3 text-xs text-[#5C6660] bg-[#FAF9F5] border border-[#E4E2DA] p-2.5 rounded-xl">
+                    <span className="font-semibold">{t.recordedToDate}:</span>{" "}
+                    <strong className="text-[#0F2922] font-mono tabular-nums">{projection?.units_so_far ?? 0} units</strong>
                   </div>
                 </div>
               </div>
 
               {/* Progress to Next Slab Boundary */}
-              <div className="apple-dock-card p-6">
-                <div className="flex items-center justify-between mb-2 text-xs">
-                  <span className="font-bold text-black">
+              <div className="apple-dock-card p-5 sm:p-6">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 text-xs">
+                  <span className="font-bold text-[#0F2922] font-mono tabular-nums">
                     {t.tariffSlabLevel}: {projection?.slab_status.current_slab ?? 0} Units
                   </span>
-                  <span className="font-semibold text-gray-500">
+                  <span className="font-semibold text-[#5C6660] font-mono tabular-nums">
                     {t.approachingThreshold}: {projection?.slab_status.next_slab ?? 30} Units
                   </span>
                 </div>
-                <div className="w-full bg-black/5 rounded-full h-3 overflow-hidden">
+                <div className="w-full bg-[#EFECE4] rounded-full h-3 overflow-hidden border border-[#E4E2DA]">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
                       (projection?.slab_status.progress_percent ?? 0) > 75
-                        ? "bg-amber-500"
-                        : "bg-black"
+                        ? "bg-[#D97706]"
+                        : "bg-[#0F2922]"
                     }`}
                     style={{ width: `${projection?.slab_status.progress_percent ?? 0}%` }}
                   />
                 </div>
-                <div className="flex justify-between items-center mt-2 text-[11px] text-gray-500">
+                <div className="flex justify-between items-center mt-2 text-[11px] text-[#5C6660] font-mono tabular-nums">
                   <span>0 Units</span>
-                  <span className="font-semibold text-black">
+                  <span className="font-semibold text-[#0F2922]">
                     {projection?.slab_status.progress_percent ?? 0}% {t.ofCurrentBlockConsumed}
                   </span>
                   <span>180+ Units</span>
