@@ -27,8 +27,11 @@ import {
   CheckCircle2
 } from "lucide-react";
 
+import { useLanguage } from "../lib/useLanguage";
+
 export default function HowItWorksPage() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [currentUser, setCurrentUser] = useState<any>(null);
   const [activeTab, setActiveTab] = useState<"architecture" | "workflow" | "math">("architecture");
 
@@ -68,25 +71,25 @@ export default function HowItWorksPage() {
       <header className="pt-6 px-4 fixed top-0 left-0 right-0 z-50 flex justify-center">
         <nav className="apple-pill-nav px-3.5 py-2 flex items-center justify-between gap-6 sm:gap-8 max-w-3xl w-full">
           <Link href="/" className="flex items-center space-x-2.5 pl-1.5 group">
-            <div className="w-8 h-8 rounded-xl bg-black text-white flex items-center justify-center font-bold text-sm shadow-sm group-hover:scale-105 transition-transform">
+            <div className="w-8 h-8 rounded-lg bg-[#0F2922] text-white flex items-center justify-center font-bold text-sm shadow-sm group-hover:scale-105 transition-transform">
               <Zap className="w-4 h-4 fill-white" />
             </div>
-            <span className="font-bold text-sm tracking-tight text-black">
-              TariffIQ
+            <span className="font-bold text-sm tracking-tight text-[#0F2922]">
+              Tariff<span className="text-[#0D9488]">IQ</span>
             </span>
           </Link>
 
-          <div className="hidden md:flex items-center space-x-6 text-[13px] font-medium text-gray-600">
-            <Link href="/#features" className="hover:text-black transition-colors">Features</Link>
-            <Link href="/how-it-works" className="text-black font-bold">How It Works</Link>
-            <Link href="/anti-slab" className="hover:text-black transition-colors">Anti-Slab Alert</Link>
+          <div className="hidden md:flex items-center space-x-6 text-[13px] font-medium text-[#5C6660]">
+            <Link href="/#features" className="hover:text-[#0F2922] transition-colors">{t.navFeatures}</Link>
+            <Link href="/how-it-works" className="text-[#0F2922] font-bold">{t.navHowItWorks}</Link>
+            <Link href="/anti-slab" className="hover:text-[#0F2922] transition-colors">{t.navAntiSlab}</Link>
             <a
               href="https://www.pucsl.gov.lk/electricity/tariff/domestic/"
               target="_blank"
               rel="noreferrer"
-              className="hover:text-black transition-colors"
+              className="hover:text-[#0F2922] transition-colors"
             >
-              PUCSL Tariffs
+              {t.pucslSchedule}
             </a>
           </div>
 

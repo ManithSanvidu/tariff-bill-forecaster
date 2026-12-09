@@ -22,9 +22,12 @@ import {
   AlertTriangle
 } from "lucide-react";
 
+import { useLanguage } from "../lib/useLanguage";
+
 export default function LandingPage() {
   const router = useRouter();
   const [currentUser, setCurrentUser] = useState<any>(null);
+  const { language, setLanguage, t } = useLanguage();
 
   useEffect(() => {
     const userStr = localStorage.getItem("user_info");
@@ -61,35 +64,52 @@ export default function LandingPage() {
           </Link>
 
           {/* Center Links */}
-          <div className="hidden md:flex items-center space-x-6 text-[13px] font-medium text-gray-600">
-            <a href="#features" className="hover:text-black transition-colors">Features</a>
-            <Link href="/how-it-works" className="hover:text-black transition-colors">How It Works</Link>
-            <Link href="/anti-slab" className="hover:text-black transition-colors">Anti-Slab Alert</Link>
+          <div className="hidden md:flex items-center space-x-6 text-[13px] font-medium text-[#5C6660]">
+            <a href="#features" className="hover:text-[#0F2922] transition-colors">{t.navFeatures}</a>
+            <Link href="/how-it-works" className="hover:text-[#0F2922] transition-colors">{t.navHowItWorks}</Link>
+            <Link href="/anti-slab" className="hover:text-[#0F2922] transition-colors">{t.navAntiSlab}</Link>
             <a
               href="https://www.pucsl.gov.lk/electricity/tariff/domestic/"
               target="_blank"
               rel="noreferrer"
-              className="hover:text-black transition-colors"
+              className="hover:text-[#0F2922] transition-colors"
             >
-              PUCSL Tariffs
+              {t.pucslSchedule}
             </a>
           </div>
 
           {/* Right Action Button */}
           <div className="flex items-center space-x-2">
+            {/* Compact Language Switcher */}
+            <div className="hidden sm:flex items-center bg-[#FAF9F5] border border-[#E4E2DA] rounded-lg p-0.5 text-[11px] font-mono font-bold">
+              {(["en", "si", "ta"] as const).map((code) => (
+                <button
+                  key={code}
+                  type="button"
+                  onClick={() => setLanguage(code)}
+                  className={`px-2 py-1 rounded-md uppercase transition ${
+                    language === code
+                      ? "bg-[#0F2922] text-white"
+                      : "text-[#5C6660] hover:text-[#0F2922]"
+                  }`}
+                >
+                  {code}
+                </button>
+              ))}
+            </div>
             {currentUser ? (
               <div className="flex items-center space-x-2">
                 <Link
                   href="/dashboard"
                   className="apple-btn-black px-4 py-1.5 text-xs flex items-center space-x-1.5"
                 >
-                  <span>Dashboard</span>
+                  <span>{t.navDashboard}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </Link>
                 <button
                   onClick={handleLogout}
-                  className="w-8 h-8 rounded-full border border-gray-200 bg-white/80 hover:bg-gray-100 flex items-center justify-center text-gray-600 transition"
-                  title="Log Out"
+                  className="w-8 h-8 rounded-lg border border-[#E4E2DA] bg-white hover:bg-[#FAF9F5] flex items-center justify-center text-[#5C6660] transition"
+                  title={t.logoutBtn}
                 >
                   <LogOut className="w-3.5 h-3.5" />
                 </button>
@@ -98,16 +118,16 @@ export default function LandingPage() {
               <div className="flex items-center space-x-2">
                 <Link
                   href="/login"
-                  className="hidden sm:inline-block px-3 py-1.5 text-xs font-semibold text-gray-700 hover:text-black transition"
+                  className="hidden sm:inline-block px-3 py-1.5 text-xs font-semibold text-[#5C6660] hover:text-[#0F2922] transition"
                 >
-                  Sign In
+                  {t.navSignIn}
                 </Link>
                 <Link
                   href="/register"
                   className="apple-btn-black px-4 py-1.5 text-xs flex items-center space-x-1.5"
                 >
                   <Zap className="w-3.5 h-3.5 fill-white" />
-                  <span>Get Started</span>
+                  <span>{t.navGetStarted}</span>
                 </Link>
               </div>
             )}
@@ -120,19 +140,18 @@ export default function LandingPage() {
         {/* Kicker badge */}
         <div className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E4E2DA] shadow-sm text-[11px] sm:text-xs font-semibold text-[#0F2922] mb-6 max-w-full">
           <Compass className="w-3.5 h-3.5 text-[#0D9488] shrink-0" />
-          <span className="truncate sm:whitespace-normal">Sri Lanka Utility FinTech · CEB · LECO · NWSDB</span>
+          <span className="truncate sm:whitespace-normal">{t.heroBadge}</span>
         </div>
 
         {/* Hero Title */}
         <h1 className="apple-hero-title max-w-3xl mx-auto mb-6">
-          A useful predictor <br />
-          for tiered bills.
+          {t.heroTitleLine1} <br />
+          {t.heroTitleLine2}
         </h1>
 
         {/* Hero Subtitle */}
         <p className="text-base sm:text-lg text-[#4A544E] max-w-xl mx-auto leading-relaxed mb-8">
-          TariffIQ brings sparse meter tracking, forward-looking run-rate forecasts,
-          weather disaggregation, and timely Anti-Slab Alerts right before expensive billing cycle cliffs.
+          {t.heroSubtitle}
         </p>
 
         {/* Hero CTA Button */}
@@ -142,13 +161,13 @@ export default function LandingPage() {
             className="apple-btn-black px-7 py-3 text-sm flex items-center space-x-2 shadow-lg"
           >
             <Zap className="w-4 h-4 fill-white" />
-            <span>Protect your household bill</span>
+            <span>{t.heroCtaPrimary}</span>
           </Link>
           <Link
             href="/dashboard"
             className="apple-btn-secondary px-6 py-3 text-sm font-semibold"
           >
-            Explore Live Dashboard
+            {t.heroCtaSecondary}
           </Link>
         </div>
 
