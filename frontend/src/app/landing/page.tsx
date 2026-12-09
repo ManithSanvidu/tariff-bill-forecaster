@@ -17,7 +17,9 @@ import {
   Sparkles,
   Search,
   Wifi,
-  Clock
+  Clock,
+  Compass,
+  AlertTriangle
 } from "lucide-react";
 
 export default function LandingPage() {
@@ -49,10 +51,9 @@ export default function LandingPage() {
       <header className="pt-6 px-4 fixed top-0 left-0 right-0 z-50 flex justify-center">
         <nav className="apple-pill-nav px-3.5 py-2 flex items-center justify-between gap-6 sm:gap-8 max-w-3xl w-full">
           {/* Brand Logo & Name */}
-          <Link href="/" className="flex items-center space-x-2.5 pl-1.5 group">
-            <div className="w-8 h-8 rounded-lg bg-[#0F2922] text-white flex items-center justify-center font-bold text-sm shadow-sm group-hover:scale-105 transition-transform relative">
+          <Link href="/" className="flex items-center space-x-2.5 pl-1.5 group shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#0F2922] text-white flex items-center justify-center font-bold text-sm shadow-sm group-hover:scale-105 transition-transform">
               <Zap className="w-4 h-4 fill-white" />
-              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-white" />
             </div>
             <span className="font-bold text-sm tracking-tight text-[#0F2922]">
               Tariff<span className="text-[#0D9488]">IQ</span>
@@ -117,9 +118,9 @@ export default function LandingPage() {
       {/* Hero Section */}
       <section className="pt-36 sm:pt-40 pb-16 px-4 max-w-4xl mx-auto text-center">
         {/* Kicker badge */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E4E2DA] shadow-sm text-xs font-semibold text-[#0F2922] mb-6">
-          <span className="w-2 h-2 rounded-full bg-[#0D9488]" />
-          <span>Sri Lanka Utility FinTech · CEB · LECO · NWSDB</span>
+        <div className="inline-flex items-center justify-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E4E2DA] shadow-sm text-[11px] sm:text-xs font-semibold text-[#0F2922] mb-6 max-w-full">
+          <Compass className="w-3.5 h-3.5 text-[#0D9488] shrink-0" />
+          <span className="truncate sm:whitespace-normal">Sri Lanka Utility FinTech · CEB · LECO · NWSDB</span>
         </div>
 
         {/* Hero Title */}
@@ -129,8 +130,8 @@ export default function LandingPage() {
         </h1>
 
         {/* Hero Subtitle */}
-        <p className="text-base sm:text-lg text-gray-600 max-w-xl mx-auto leading-relaxed mb-8">
-          TariffPredict brings sparse meter tracking, forward-looking run-rate forecasts,
+        <p className="text-base sm:text-lg text-[#4A544E] max-w-xl mx-auto leading-relaxed mb-8">
+          TariffIQ brings sparse meter tracking, forward-looking run-rate forecasts,
           weather disaggregation, and timely Anti-Slab Alerts right before expensive billing cycle cliffs.
         </p>
 
@@ -162,53 +163,53 @@ export default function LandingPage() {
           <span>Sinhala, Tamil & English</span>
         </div>
 
-        {/* Live macOS Widget Glass Dock (Visual Showcase from prompt) */}
-        <div className="mt-14 max-w-3xl mx-auto apple-dock-card overflow-hidden text-left relative shadow-2xl">
-          {/* Top Bar with Center Notch */}
-          <div className="px-5 py-3 flex items-center justify-between border-b border-black/[0.06] bg-white/50 relative">
+        {/* Live Ledger Showcase */}
+        <div className="mt-12 sm:mt-14 max-w-3xl mx-auto apple-dock-card overflow-hidden text-left relative">
+          {/* Top Bar with Responsive Status Pill */}
+          <div className="px-4 sm:px-5 py-3 flex flex-wrap items-center justify-between gap-2 border-b border-[#E4E2DA] bg-[#FAF9F5] relative">
             <div className="flex items-center space-x-2">
-              <div className="w-5 h-5 rounded-md bg-black text-white flex items-center justify-center text-[10px] font-bold">
+              <div className="w-5 h-5 rounded-md bg-[#0F2922] text-white flex items-center justify-center text-[10px] font-bold">
                 <Zap className="w-3 h-3 fill-white" />
               </div>
-              <span className="font-bold text-xs tracking-tight text-black">TariffPredict Dock</span>
+              <span className="font-bold text-xs tracking-tight text-[#0F2922]">TariffIQ Live Ledger</span>
             </div>
 
-            {/* macOS Style Notch in center */}
-            <div className="absolute left-1/2 -translate-x-1/2 top-0 px-6 py-1 notch-pill text-white text-[10px] font-medium flex items-center space-x-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+            {/* Responsive Status Badge */}
+            <div className="sm:absolute sm:left-1/2 sm:-translate-x-1/2 sm:top-0 px-3 sm:px-5 py-1 rounded-full sm:rounded-t-none sm:rounded-b-xl bg-[#0F2922] text-white text-[10px] font-medium flex items-center space-x-1.5 shadow-sm">
+              <ShieldCheck className="w-3 h-3 text-emerald-400 shrink-0" />
               <span>Slab Guard Active</span>
             </div>
 
-            <div className="flex items-center space-x-3 text-gray-400 text-xs">
-              <Search className="w-3.5 h-3.5 hover:text-black cursor-pointer transition" />
-              <Wifi className="w-3.5 h-3.5 text-gray-600" />
-              <span className="text-[11px] font-semibold text-gray-700">09:41</span>
+            <div className="hidden sm:flex items-center space-x-3 text-gray-400 text-xs">
+              <Search className="w-3.5 h-3.5 hover:text-[#0F2922] cursor-pointer transition" />
+              <Wifi className="w-3.5 h-3.5 text-[#5C6660]" />
+              <span className="text-[11px] font-mono font-semibold text-[#0F2922] tabular-nums">09:41</span>
             </div>
           </div>
 
           {/* Dock Widget Body */}
-          <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-4 bg-white/70">
+          <div className="p-4 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-4 bg-white">
             {/* Widget 1: Anti-Slab Alert */}
-            <div className="p-5 rounded-2xl bg-black text-white md:col-span-2 flex flex-col justify-between shadow-lg">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#0F2922] text-white md:col-span-2 flex flex-col justify-between shadow-md">
               <div>
-                <div className="flex items-center justify-between mb-3">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                   <span className="text-[11px] font-bold tracking-wider uppercase text-amber-300 flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping inline-block" />
-                    Anti-Slab Alert Triggered
+                    <AlertTriangle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <span>Anti-Slab Alert Triggered</span>
                   </span>
-                  <span className="text-[11px] bg-white/10 px-2 py-0.5 rounded-full text-gray-300 font-mono">
+                  <span className="text-[11px] bg-white/10 px-2.5 py-0.5 rounded-full text-emerald-100 font-mono tabular-nums">
                     60-Unit Boundary
                   </span>
                 </div>
-                <h3 className="text-base sm:text-lg font-bold leading-snug">
-                  "At your current pace you will probably use about 64 units, with a high chance of crossing the 60-unit slab."
+                <h3 className="text-sm sm:text-lg font-bold leading-snug">
+                  &ldquo;At your current pace you will probably use about 64 units, with a high chance of crossing the 60-unit slab.&rdquo;
                 </h3>
-                <p className="text-xs text-gray-300 mt-2 leading-relaxed">
-                  Using about <strong className="text-white">0.25 fewer units per day</strong> from today keeps you inside the lower block and saves about <strong className="text-emerald-300">Rs. 1,422.00</strong>.
+                <p className="text-xs text-emerald-100/80 mt-2 leading-relaxed">
+                  Using about <strong className="text-white font-mono tabular-nums">0.25 fewer units per day</strong> from today keeps you inside the lower block and saves about <strong className="text-emerald-300 font-mono tabular-nums">Rs. 1,422.00</strong>.
                 </p>
               </div>
-              <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
-                <span className="text-gray-400">Days remaining: 16 days</span>
+              <div className="mt-4 pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs">
+                <span className="text-emerald-200/70 font-mono tabular-nums">Days remaining: 16 days</span>
                 <Link href="/anti-slab" className="text-amber-300 font-bold hover:underline inline-flex items-center gap-1">
                   <span>View Details</span>
                   <ChevronRight className="w-3 h-3" />
@@ -217,29 +218,29 @@ export default function LandingPage() {
             </div>
 
             {/* Widget 2: Month-End Range Preview */}
-            <div className="p-5 rounded-2xl bg-white border border-black/[0.08] flex flex-col justify-between shadow-sm">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF9F5] border border-[#E4E2DA] flex flex-col justify-between">
               <div>
-                <span className="text-[11px] font-semibold text-gray-400 uppercase tracking-wider block">
+                <span className="text-[11px] font-semibold text-[#5C6660] uppercase tracking-wider block">
                   Projected Consumption
                 </span>
-                <div className="mt-2 text-2xl font-black text-black tracking-tight">
-                  58 – 71 <span className="text-xs font-semibold text-gray-500">units</span>
+                <div className="mt-2 text-xl sm:text-2xl font-extrabold text-[#0F2922] font-mono tabular-nums tracking-tight">
+                  58 – 71 <span className="text-xs font-sans font-semibold text-[#5C6660]">units</span>
                 </div>
-                <div className="mt-1 text-sm font-bold text-gray-800">
+                <div className="mt-1 text-sm font-bold font-mono tabular-nums text-[#163D33]">
                   Rs. 1,620 – Rs. 3,672
                 </div>
-                <p className="text-[11px] text-gray-500 mt-2 leading-normal">
+                <p className="text-[11px] text-[#5C6660] mt-2 leading-normal">
                   Strictly deterministic calculation based on official PUCSL domestic tariffs.
                 </p>
               </div>
 
               <div className="mt-4">
-                <div className="flex justify-between text-[11px] font-medium text-gray-600 mb-1">
+                <div className="flex justify-between text-[11px] font-medium text-[#5C6660] mb-1">
                   <span>Current 60-Slab Target</span>
-                  <span className="font-bold text-amber-600">82%</span>
+                  <span className="font-bold font-mono tabular-nums text-amber-700">82%</span>
                 </div>
-                <div className="w-full bg-gray-100 rounded-full h-2 overflow-hidden">
-                  <div className="bg-black h-2 rounded-full w-[82%]" />
+                <div className="w-full bg-[#E4E2DA] rounded-full h-2 overflow-hidden">
+                  <div className="bg-[#0F2922] h-2 rounded-full w-[82%]" />
                 </div>
               </div>
             </div>
@@ -322,7 +323,7 @@ export default function LandingPage() {
             <div className="w-5 h-5 rounded-md bg-black text-white flex items-center justify-center text-[10px] font-bold">
               <Zap className="w-3 h-3 fill-white" />
             </div>
-            <span className="font-bold text-gray-900">TariffPredict LK</span>
+            <span className="font-bold text-[#0F2922]">TariffIQ LK</span>
             <span>• © 2026 Deterministic Utility Engine</span>
           </div>
 
