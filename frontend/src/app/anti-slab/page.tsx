@@ -97,7 +97,7 @@ export default function AntiSlabPage() {
               <Zap className="w-4 h-4 fill-white" />
             </div>
             <span className="font-bold text-sm tracking-tight text-black">
-              TariffPredict
+              TariffIQ
             </span>
           </Link>
 
@@ -447,7 +447,7 @@ export default function AntiSlabPage() {
       {/* Footer */}
       <footer className="border-t border-black/[0.06] py-10 px-4 text-center text-xs text-gray-500 max-w-4xl mx-auto">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© 2026 TariffPredict LK • Deterministic Utility Engine.</p>
+          <p>© 2026 TariffIQ LK • Deterministic Utility Engine.</p>
           <div className="flex space-x-5 font-medium text-gray-600">
             <Link href="/" className="hover:text-black transition">Home</Link>
             <Link href="/how-it-works" className="hover:text-black transition">How It Works</Link>

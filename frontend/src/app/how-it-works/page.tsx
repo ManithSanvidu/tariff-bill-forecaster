@@ -72,7 +72,7 @@ export default function HowItWorksPage() {
               <Zap className="w-4 h-4 fill-white" />
             </div>
             <span className="font-bold text-sm tracking-tight text-black">
-              TariffPredict
+              TariffIQ
             </span>
           </Link>
 
@@ -149,7 +149,7 @@ export default function HowItWorksPage() {
             <span>Architecture & Principles</span>
           </div>
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-black tracking-tight leading-tight">
-            How TariffPredict Works.
+            How TariffIQ Works.
           </h1>
           <p className="mt-4 text-sm sm:text-base text-gray-600 leading-relaxed">
             Sparse readings meet deterministic financial logic. Here is how we turn weekend snapshots into proactive, tariff-aware household savings.
@@ -211,9 +211,9 @@ export default function HowItWorksPage() {
               </p>
 
               <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="p-4 rounded-2xl bg-gray-50 border border-black/5">
-                  <div className="flex items-center space-x-2 text-xs font-bold text-gray-800 mb-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                <div className="p-4 rounded-2xl bg-[#FAF9F5] border border-[#E4E2DA]">
+                  <div className="flex items-center space-x-2 text-xs font-bold text-[#0F2922] mb-2">
+                    <Cpu className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                     <span>What Machine Learning Predicts</span>
                   </div>
                   <ul className="text-xs text-gray-600 space-y-2 list-disc list-inside">
@@ -224,9 +224,9 @@ export default function HowItWorksPage() {
                   </ul>
                 </div>
 
-                <div className="p-4 rounded-2xl bg-black text-white">
+                <div className="p-4 rounded-2xl bg-[#0F2922] text-white">
                   <div className="flex items-center space-x-2 text-xs font-bold text-white mb-2">
-                    <span className="w-2 h-2 rounded-full bg-amber-400" />
+                    <ShieldAlert className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                     <span>What Deterministic Engines Compute</span>
                   </div>
                   <ul className="text-xs text-gray-300 space-y-2 list-disc list-inside">
@@ -449,7 +449,7 @@ export default function HowItWorksPage() {
       {/* Footer */}
       <footer className="border-t border-black/[0.06] py-10 px-4 text-center text-xs text-gray-500 max-w-4xl mx-auto">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <p>© 2026 TariffPredict LK • Deterministic Sri Lankan Utility Engine.</p>
+          <p>© 2026 TariffIQ LK • Deterministic Sri Lankan Utility Engine.</p>
           <div className="flex space-x-5 font-medium text-gray-600">
             <Link href="/" className="hover:text-black transition">Home</Link>
             <Link href="/anti-slab" className="hover:text-black transition">Anti-Slab Alert</Link>
