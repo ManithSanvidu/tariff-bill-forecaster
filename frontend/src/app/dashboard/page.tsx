@@ -37,6 +37,7 @@ import {
   Legend
 } from "recharts";
 import { translations, Language } from "../lib/translations";
+import { useLanguage } from "../lib/useLanguage";
 import { API_BASE_URL } from "../lib/api";
 
 interface ProjectionData {
@@ -112,22 +113,15 @@ export default function Home() {
 
   // Settings & Localization (saved in localStorage)
   const [weeklyReminder, setWeeklyReminder] = useState<boolean>(true);
-  const [language, setLanguage] = useState<Language>("en");
+  const { language, setLanguage, t } = useLanguage();
   const [notificationPermission, setNotificationPermission] = useState<string>("default");
   const [reminderToast, setReminderToast] = useState<string | null>(null);
   const [settingsFeedback, setSettingsFeedback] = useState<string | null>(null);
   const [isWeekendSimulated, setIsWeekendSimulated] = useState<boolean>(false);
 
-  // Active translation lookup
-  const t = translations[language] || translations.en;
-
   // Load preferences from localStorage on mount
   useEffect(() => {
     try {
-      const storedLang = localStorage.getItem("app_language") as Language;
-      if (storedLang && (storedLang === "en" || storedLang === "si" || storedLang === "ta")) {
-        setLanguage(storedLang);
-      }
       const storedReminder = localStorage.getItem("app_weekly_reminder");
       if (storedReminder !== null) {
         setWeeklyReminder(storedReminder === "true");
@@ -214,7 +208,6 @@ export default function Home() {
   // Handle language change
   const handleLanguageChange = (newLang: Language) => {
     setLanguage(newLang);
-    localStorage.setItem("app_language", newLang);
     setSettingsFeedback(translations[newLang].settingsSavedNotice);
     setTimeout(() => {
       setSettingsFeedback(null);
@@ -658,13 +651,13 @@ export default function Home() {
                   </div>
                   <div className="mt-3 text-xs text-[#5C6660] bg-[#FAF9F5] border border-[#E4E2DA] p-2.5 rounded-xl flex items-center justify-between gap-2">
                     <span>
-                      <span className="font-semibold">Likely Median:</span>{" "}
+                      <span className="font-semibold">{t.likelyMedian}:</span>{" "}
                       <strong className="text-[#0F2922] font-mono tabular-nums">
-                        {projection?.has_readings === false ? "0.0 kWh (Fresh)" : `${projection?.projection.units_likely ?? "0.0"} kWh`}
+                        {projection?.has_readings === false ? "0.0 kWh" : `${projection?.projection.units_likely ?? "0.0"} kWh`}
                       </strong>
                     </span>
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F2922] bg-white border border-[#E4E2DA] px-2 py-0.5 rounded-md">
-                      {projection?.has_readings === false ? "Awaiting Data" : "80% Interval"}
+                      {projection?.has_readings === false ? t.awaitingData : t.interval80}
                     </span>
                   </div>
                 </div>
@@ -684,14 +677,14 @@ export default function Home() {
                   </div>
                   <div className="mt-3 text-xs text-emerald-950 bg-emerald-50/70 p-2.5 rounded-xl border border-emerald-200/80 flex items-center justify-between gap-2">
                     <span>
-                      <span className="font-semibold">Likely Bill:</span>{" "}
+                      <span className="font-semibold">{t.likelyBill}:</span>{" "}
                       <strong className="font-mono tabular-nums">
                         {projection?.has_readings === false
-                          ? "Rs. 0 (No usage yet)"
+                          ? `Rs. 0 (${t.noUsageYet})`
                           : `Rs. ${projection?.projection.bill_likely_lkr.toLocaleString() ?? "0"}`}
                       </strong>
                     </span>
-                    <span className="text-[10px] text-emerald-800 font-bold uppercase tracking-wider bg-white border border-emerald-200 px-2 py-0.5 rounded-md">Deterministic</span>
+                    <span className="text-[10px] text-emerald-800 font-bold uppercase tracking-wider bg-white border border-emerald-200 px-2 py-0.5 rounded-md">{t.deterministicBadge}</span>
                   </div>
                 </div>
 
@@ -847,33 +840,33 @@ export default function Home() {
 
           {/* TAB 3: SETTINGS & I18N */}
           {activeTab === "settings" && (
-            <div className="apple-dock-card p-6 sm:p-8 space-y-6">
-              <div className="flex items-center justify-between border-b border-black/[0.06] pb-4">
+            <div className="apple-dock-card p-5 sm:p-8 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E2DA] pb-4">
                 <div>
-                  <h3 className="text-base font-extrabold text-black">{t.appPreferences}</h3>
-                  <p className="text-xs text-gray-500 mt-0.5">
-                    Customize reminders, localization, and automated notification triggers
+                  <h3 className="text-base font-extrabold text-[#0F2922]">{t.appPreferences}</h3>
+                  <p className="text-xs text-[#5C6660] mt-0.5">
+                    {t.appPreferencesSubtitle}
                   </p>
                 </div>
                 {settingsFeedback && (
-                  <div className="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center space-x-1.5 animate-fadeIn">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                  <div className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-emerald-50 text-emerald-800 border border-emerald-200 flex items-center space-x-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#0D9488]" />
                     <span>{settingsFeedback}</span>
                   </div>
                 )}
               </div>
 
               {/* SETTING 1: WEEKLY REMINDER NOTIFICATIONS */}
-              <div className="p-5 rounded-2xl bg-black/5 border border-black/[0.04] space-y-4">
-                <div className="flex items-start justify-between">
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF9F5] border border-[#E4E2DA] border-l-4 border-l-[#D97706] space-y-4">
+                <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-8 h-8 rounded-xl bg-black text-white flex items-center justify-center">
+                    <div className="flex items-center space-x-2.5">
+                      <div className="w-8 h-8 rounded-lg bg-[#0F2922] text-white flex items-center justify-center shrink-0">
                         <Bell className="w-4 h-4 text-amber-300" />
                       </div>
-                      <h4 className="text-sm font-bold text-black">{t.weeklyReminderTitle}</h4>
+                      <h4 className="text-sm font-bold text-[#0F2922]">{t.weeklyReminderTitle}</h4>
                     </div>
-                    <p className="text-xs text-gray-600 max-w-lg mt-1">
+                    <p className="text-xs text-[#5C6660] max-w-lg mt-1">
                       {t.weeklyReminderDesc}
                     </p>
                   </div>
@@ -882,46 +875,46 @@ export default function Home() {
                     role="switch"
                     aria-checked={weeklyReminder}
                     onClick={handleToggleWeeklyReminder}
-                    className={`w-12 h-6 rounded-full transition-colors relative flex items-center px-0.5 ${
-                      weeklyReminder ? "bg-black" : "bg-gray-300"
+                    className={`w-12 h-6 rounded-full transition-colors relative flex items-center px-0.5 shrink-0 ${
+                      weeklyReminder ? "bg-[#0D9488]" : "bg-[#D0CDC2]"
                     }`}
                   >
                     <span
-                      className={`block w-5 h-5 rounded-full bg-white shadow-md transition-transform transform ${
+                      className={`block w-5 h-5 rounded-full bg-white shadow-sm transition-transform transform ${
                         weeklyReminder ? "translate-x-6" : "translate-x-0.5"
                       }`}
                     />
                   </button>
                 </div>
 
-                <div className="pt-3 border-t border-black/[0.06] flex flex-wrap items-center justify-between gap-3 text-xs">
-                  <div className="flex items-center space-x-2 text-gray-600">
+                <div className="pt-3 border-t border-[#E4E2DA] flex flex-wrap items-center justify-between gap-3 text-xs">
+                  <div className="flex items-center space-x-2 text-[#5C6660]">
                     {weeklyReminder ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#0D9488] shrink-0" />
                     ) : (
                       <Bell className="w-3.5 h-3.5 text-gray-400 shrink-0" />
                     )}
                     <span>{weeklyReminder ? t.weeklyReminderStatusOn : t.weeklyReminderStatusOff}</span>
                   </div>
 
-                  <div className="flex items-center space-x-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <button
                       type="button"
                       onClick={() => setIsWeekendSimulated(!isWeekendSimulated)}
-                      className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold transition ${
+                      className={`px-3.5 py-1.5 rounded-lg border text-xs font-semibold transition ${
                         isWeekendSimulated
                           ? "bg-amber-100 text-amber-900 border-amber-300"
-                          : "bg-white text-gray-700 border-black/10 hover:bg-gray-50"
+                          : "bg-white text-[#0F2922] border-[#E4E2DA] hover:bg-[#EFECE4]"
                       }`}
                       title="Simulate weekend condition to test banner reminder"
                     >
-                      {isWeekendSimulated ? "Weekend Simulation Active" : "Simulate Weekend"}
+                      {isWeekendSimulated ? t.weekendSimActive : t.simulateWeekend}
                     </button>
 
                     <button
                       type="button"
                       onClick={handleSendTestNotification}
-                      className="apple-btn-secondary px-3.5 py-1.5 text-xs font-semibold shadow-2xs"
+                      className="apple-btn-secondary px-3.5 py-1.5 text-xs font-semibold"
                     >
                       {t.testNotificationBtn}
                     </button>
@@ -930,16 +923,16 @@ export default function Home() {
               </div>
 
               {/* SETTING 2: LANGUAGE SELECTION (ENGLISH, SINHALA, TAMIL) */}
-              <div className="p-5 rounded-2xl bg-black/5 border border-black/[0.04] space-y-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF9F5] border border-[#E4E2DA] border-l-4 border-l-[#0D9488] space-y-4">
                 <div className="flex items-start justify-between">
                   <div className="space-y-1">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-8 h-8 rounded-xl bg-black text-white flex items-center justify-center">
-                        <Languages className="w-4 h-4" />
+                    <div className="flex items-center space-x-2.5">
+                      <div className="w-8 h-8 rounded-lg bg-[#0F2922] text-white flex items-center justify-center shrink-0">
+                        <Languages className="w-4 h-4 text-emerald-300" />
                       </div>
-                      <h4 className="text-sm font-bold text-black">{t.languageTitle}</h4>
+                      <h4 className="text-sm font-bold text-[#0F2922]">{t.languageTitle}</h4>
                     </div>
-                    <p className="text-xs text-gray-600">
+                    <p className="text-xs text-[#5C6660]">
                       {t.languageDesc}
                     </p>
                   </div>
@@ -947,25 +940,31 @@ export default function Home() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
                   {[
-                    { code: "en", label: "English", sublabel: "Default Language" },
-                    { code: "si", label: "සිංහල", sublabel: "Sinhala Localization" },
-                    { code: "ta", label: "தமிழ்", sublabel: "Tamil Localization" },
+                    { code: "en", label: "English", sublabel: "Default Interface", badge: "EN" },
+                    { code: "si", label: "සිංහල", sublabel: "Sinhala Localization", badge: "SI" },
+                    { code: "ta", label: "தமிழ்", sublabel: "Tamil Localization", badge: "TA" },
                   ].map((item) => (
                     <button
                       key={item.code}
                       type="button"
                       onClick={() => handleLanguageChange(item.code as Language)}
-                      className={`p-3.5 rounded-2xl border text-left transition-all ${
+                      className={`p-4 rounded-xl border text-left transition-all ${
                         language === item.code
-                          ? "bg-black text-white border-black shadow-md"
-                          : "bg-white text-gray-700 border-black/10 hover:bg-gray-50"
+                          ? "bg-[#0F2922] text-white border-[#0F2922] shadow-md"
+                          : "bg-white text-[#0F2922] border-[#E4E2DA] hover:border-[#0D9488]/60 hover:bg-white"
                       }`}
                     >
                       <div className="flex items-center justify-between">
                         <span className="font-extrabold text-sm">{item.label}</span>
-                        {language === item.code && <Check className="w-4 h-4 text-white" />}
+                        {language === item.code ? (
+                          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                        ) : (
+                          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#FAF9F5] border border-[#E4E2DA] text-[#5C6660]">
+                            {item.badge}
+                          </span>
+                        )}
                       </div>
-                      <span className={`text-[11px] block mt-1 ${language === item.code ? "text-gray-300" : "text-gray-400"}`}>
+                      <span className={`text-[11px] block mt-1.5 ${language === item.code ? "text-emerald-200/80" : "text-[#5C6660]"}`}>
                         {item.sublabel}
                       </span>
                     </button>
@@ -974,14 +973,14 @@ export default function Home() {
               </div>
 
               {/* SETTING 3: ACCOUNT SESSION & SWITCH HOUSEHOLD */}
-              <div className="p-5 rounded-2xl bg-black/5 border border-black/[0.04] space-y-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF9F5] border border-[#E4E2DA] border-l-4 border-l-[#0F2922] space-y-4">
                 <div className="flex items-start justify-between">
                   <div className="space-y-1">
-                    <div className="flex items-center space-x-2">
-                      <div className="w-8 h-8 rounded-xl bg-red-100 text-red-700 flex items-center justify-center">
+                    <div className="flex items-center space-x-2.5">
+                      <div className="w-8 h-8 rounded-lg bg-red-50 border border-red-200 text-red-700 flex items-center justify-center shrink-0">
                         <LogOut className="w-4 h-4" />
                       </div>
-                      <h4 className="text-sm font-bold text-black">Account Session & Switching</h4>
+                      <h4 className="text-sm font-bold text-[#0F2922]">{t.accountSessionTitle}</h4>
                     </div>
                     <p className="text-xs text-gray-600">
                       Logged in as <strong>{currentUser ? currentUser.name : "Household Profile"}</strong> ({currentUser ? currentUser.email : householdId}).
