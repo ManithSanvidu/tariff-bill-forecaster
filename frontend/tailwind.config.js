@@ -7,26 +7,43 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["'Plus Jakarta Sans'", "Inter", "Segoe UI", "system-ui", "-apple-system", "sans-serif"],
+        mono: ["'JetBrains Mono'", "'Cascadia Mono'", "Consolas", "ui-monospace", "monospace"],
+      },
       colors: {
+        grid: {
+          paper: "#F6F5F0",
+          surface: "#FFFFFF",
+          ink: "#0F2922",
+          forest: "#163D33",
+          muted: "#5C6660",
+          border: "#E4E2DA",
+          emerald: "#0D9488",
+          amber: "#D97706",
+          terracotta: "#C2410C",
+        },
         mac: {
-          bg: "#ece5f0",
-          card: "#ffffff",
-          subtle: "#f5f3f7",
-          border: "#e5e0ea",
-          blue: "#5865F2",
-          blueHover: "#4752c4",
-          red: "#ff5f56",
-          yellow: "#ffbd2e",
-          green: "#27c93f",
-          dark: "#1e1e24",
-          muted: "#6b7280"
-        }
+          bg: "#F6F5F0",
+          card: "#FFFFFF",
+          subtle: "#EFECE4",
+          border: "#E4E2DA",
+          blue: "#0F2922",
+          blueHover: "#163D33",
+          red: "#C2410C",
+          yellow: "#D97706",
+          green: "#0D9488",
+          dark: "#0F2922",
+          muted: "#5C6660",
+        },
       },
       boxShadow: {
-        'mac-window': '0 20px 40px -15px rgba(0, 0, 0, 0.12), 0 0 1px 1px rgba(0, 0, 0, 0.05)',
-        'mac-elevated': '0 10px 25px -5px rgba(88, 101, 242, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.05)'
-      }
+        "mac-window":
+          "0 12px 32px -12px rgba(15, 41, 34, 0.10), 0 1px 3px rgba(15, 41, 34, 0.05)",
+        "mac-elevated":
+          "0 10px 24px -6px rgba(15, 41, 34, 0.14), 0 4px 10px -4px rgba(15, 41, 34, 0.06)",
+      },
     },
   },
   plugins: [],
-}
+};

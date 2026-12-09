@@ -68,6 +68,32 @@ export interface Translations {
   logoutBtn: string;
   switchAccount: string;
   logoutConfirm: string;
+  // System-wide navigation, landing, auth & preferences keys
+  navFeatures: string;
+  navHowItWorks: string;
+  navAntiSlab: string;
+  navDashboard: string;
+  navSignIn: string;
+  navGetStarted: string;
+  heroBadge: string;
+  heroTitleLine1: string;
+  heroTitleLine2: string;
+  heroSubtitle: string;
+  heroCtaPrimary: string;
+  heroCtaSecondary: string;
+  loginTitle: string;
+  loginSubtitle: string;
+  registerTitle: string;
+  registerSubtitle: string;
+  appPreferencesSubtitle: string;
+  simulateWeekend: string;
+  weekendSimActive: string;
+  accountSessionTitle: string;
+  likelyMedian: string;
+  awaitingData: string;
+  likelyBill: string;
+  deterministicBadge: string;
+  noUsageYet: string;
 }
 
 export const translations: Record<Language, Translations> = {
@@ -138,7 +164,32 @@ export const translations: Record<Language, Translations> = {
     dismissNotice: "Dismiss",
     logoutBtn: "Log Out",
     switchAccount: "Switch / Register Another Household",
-    logoutConfirm: "Are you sure you want to log out of this account?"
+    logoutConfirm: "Are you sure you want to log out of this account?",
+    navFeatures: "Features",
+    navHowItWorks: "How It Works",
+    navAntiSlab: "Anti-Slab Alert",
+    navDashboard: "Dashboard",
+    navSignIn: "Sign In",
+    navGetStarted: "Get Started",
+    heroBadge: "Sri Lanka Utility FinTech · CEB · LECO · NWSDB",
+    heroTitleLine1: "A useful predictor",
+    heroTitleLine2: "for tiered bills.",
+    heroSubtitle: "TariffIQ brings sparse meter tracking, forward-looking run-rate forecasts, weather disaggregation, and timely Anti-Slab Alerts right before expensive billing cycle cliffs.",
+    heroCtaPrimary: "Protect your household bill",
+    heroCtaSecondary: "Explore Live Dashboard",
+    loginTitle: "Sign In to TariffIQ",
+    loginSubtitle: "Access your household forecasts, meter readings, and Anti-Slab Alerts",
+    registerTitle: "Create Your TariffIQ Account",
+    registerSubtitle: "Set up your household meter profile for CEB, LECO, or NWSDB",
+    appPreferencesSubtitle: "Customize reminders, localization, and automated notification triggers",
+    simulateWeekend: "Simulate Weekend",
+    weekendSimActive: "Weekend Simulation Active",
+    accountSessionTitle: "Account Session & Switching",
+    likelyMedian: "Likely Median",
+    awaitingData: "Awaiting Data",
+    likelyBill: "Likely Bill",
+    deterministicBadge: "Deterministic",
+    noUsageYet: "No usage yet"
   },
   si: {
     appName: "TariffArbitrage.lk",
@@ -207,7 +258,32 @@ export const translations: Record<Language, Translations> = {
     dismissNotice: "වසන්න",
     logoutBtn: "ඉවත් වන්න (Log Out)",
     switchAccount: "වෙනත් ගිණුමකට මාරු වන්න / ලියාපදිංචි වන්න",
-    logoutConfirm: "ඔබට මෙම ගිණුමෙන් ඉවත් වීමට අවශ්‍ය බව සහතිකද?"
+    logoutConfirm: "ඔබට මෙම ගිණුමෙන් ඉවත් වීමට අවශ්‍ය බව සහතිකද?",
+    navFeatures: "විශේෂාංග",
+    navHowItWorks: "ක්‍රියා කරන ආකාරය",
+    navAntiSlab: "Anti-Slab අනතුරු ඇඟවීම්",
+    navDashboard: "පාලන පුවරුව",
+    navSignIn: "පිවිසෙන්න",
+    navGetStarted: "ආරම්භ කරන්න",
+    heroBadge: "ශ්‍රී ලංකා උපයෝගිතා FinTech · CEB · LECO · NWSDB",
+    heroTitleLine1: "ස්ථර ගාස්තු බිල්පත් සඳහා",
+    heroTitleLine2: "බුද්ධිමත් පුරෝකථකයක්.",
+    heroSubtitle: "TariffIQ මඟින් මීටර් කියවීම්, ඉදිරි භාවිත පුරෝකථන, කාලගුණ විශ්ලේෂණය සහ මිල අධික බිල්පත් සීමා ඉක්මවීමට පෙර Anti-Slab අනතුරු ඇඟවීම් ලබා දෙයි.",
+    heroCtaPrimary: "ඔබේ නිවසේ බිල්පත ආරක්ෂා කරගන්න",
+    heroCtaSecondary: "සජීවී පුවරුව බලන්න",
+    loginTitle: "TariffIQ වෙත පිවිසෙන්න",
+    loginSubtitle: "ඔබේ නිවසේ බිල්පත් පුරෝකථන, මීටර් කියවීම් සහ Anti-Slab ඇඟවීම් වෙත පිවිසන්න",
+    registerTitle: "TariffIQ ගිණුමක් සාදන්න",
+    registerSubtitle: "CEB, LECO, හෝ NWSDB සඳහා ඔබේ නිවසේ මීටර් පැතිකඩ සකසන්න",
+    appPreferencesSubtitle: "සිහිකැඳවීම්, භාෂාව සහ ස්වයංක්‍රීය දැනුම්දීම් අභිරුචිකරණය කරන්න",
+    simulateWeekend: "සති අන්තය අනුකරණය කරන්න",
+    weekendSimActive: "සති අන්ත අනුකරණය සක්‍රීයයි",
+    accountSessionTitle: "ගිණුම් සැසිය සහ මාරු වීම",
+    likelyMedian: "අපේක්ෂිත මධ්‍යන්‍යය",
+    awaitingData: "දත්ත බලාපොරොත්තුවෙන්",
+    likelyBill: "අපේක්ෂිත බිල",
+    deterministicBadge: "නිශ්චිත ගණනය",
+    noUsageYet: "තවම භාවිතයක් නැත"
   },
   ta: {
     appName: "TariffArbitrage.lk",
@@ -276,6 +352,31 @@ export const translations: Record<Language, Translations> = {
     dismissNotice: "நிராகரி",
     logoutBtn: "வெளியேறு (Log Out)",
     switchAccount: "வேறு கணக்குக்கு மாற / பதிவு செய்ய",
-    logoutConfirm: "இந்தக் கணக்கிலிருந்து வெளியேற விரும்புகிறீர்களா?"
+    logoutConfirm: "இந்தக் கணக்கிலிருந்து வெளியேற விரும்புகிறீர்களா?",
+    navFeatures: "அம்சங்கள்",
+    navHowItWorks: "செயல்படும் விதம்",
+    navAntiSlab: "Anti-Slab எச்சரிக்கை",
+    navDashboard: "டாஷ்போர்டு",
+    navSignIn: "உள்நுழைக",
+    navGetStarted: "தொடங்கவும்",
+    heroBadge: "இலங்கை பயன்பாட்டு FinTech · CEB · LECO · NWSDB",
+    heroTitleLine1: "அடுக்கு கட்டண பில்களுக்கான",
+    heroTitleLine2: "புத்திசாலி முன்னறிவிப்பான்.",
+    heroSubtitle: "TariffIQ மீட்டர் அளவீடுகள், எதிர்கால பயன்பாட்டு கணிப்புகள், வானிலை பகுப்பாய்வு மற்றும் அதிக கட்டண வரம்புகளைத் தாண்டும் முன் Anti-Slab எச்சரிக்கைகளை வழங்குகிறது.",
+    heroCtaPrimary: "உங்கள் வீட்டு பில்லைப் பாதுகாக்கவும்",
+    heroCtaSecondary: "நேரடி டாஷ்போர்டைப் பார்க்கவும்",
+    loginTitle: "TariffIQ இல் உள்நுழைக",
+    loginSubtitle: "உங்கள் வீட்டு முன்னறிவிப்புகள், மீட்டர் அளவீடுகள் மற்றும் Anti-Slab எச்சரிக்கைகளை அணுகவும்",
+    registerTitle: "TariffIQ கணக்கை உருவாக்கவும்",
+    registerSubtitle: "CEB, LECO அல்லது NWSDB க்கான உங்கள் வீட்டு மீட்டர் சுயவிவரத்தை அமைக்கவும்",
+    appPreferencesSubtitle: "நினைவூட்டல்கள், மொழி மற்றும் தானியங்கி அறிவிப்புகளைத் தனிப்பயனாக்குங்கள்",
+    simulateWeekend: "வார இறுதியை உருவகப்படுத்துக",
+    weekendSimActive: "வார இறுதி உருவகப்படுத்துதல் செயலில்",
+    accountSessionTitle: "கணக்கு அமர்வு மற்றும் மாற்றம்",
+    likelyMedian: "எதிர்பார்க்கப்படும் நடுநிலை",
+    awaitingData: "தரவுக்காக காத்திருக்கிறது",
+    likelyBill: "எதிர்பார்க்கப்படும் பில்",
+    deterministicBadge: "துல்லிய கணக்கீடு",
+    noUsageYet: "இன்னும் பயன்பாடு இல்லை"
   }
 };

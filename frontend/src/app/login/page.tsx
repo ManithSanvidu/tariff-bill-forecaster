@@ -6,9 +6,11 @@ import { useRouter } from "next/navigation";
 import { Zap, Lock, Mail, ArrowRight, ShieldCheck, CheckCircle2 } from "lucide-react";
 
 import { API_BASE_URL } from "../lib/api";
+import { useLanguage } from "../lib/useLanguage";
 
 export default function LoginPage() {
   const router = useRouter();
+  const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -49,13 +51,13 @@ export default function LoginPage() {
         {/* Header Icon & Title */}
         <div className="text-center mb-8">
           <Link href="/" className="inline-block group mb-3">
-            <div className="w-12 h-12 mx-auto rounded-2xl bg-black text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+            <div className="w-12 h-12 mx-auto rounded-xl bg-[#0F2922] text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
               <Zap className="w-6 h-6 fill-white" />
             </div>
           </Link>
-          <h1 className="text-2xl font-black text-black tracking-tight">Sign In to TariffPredict</h1>
-          <p className="text-xs text-gray-500 mt-1.5">
-            Access your household forecasts, meter readings, and Anti-Slab Alerts
+          <h1 className="text-2xl font-extrabold text-[#0F2922] tracking-tight">{t.loginTitle}</h1>
+          <p className="text-xs text-[#5C6660] mt-1.5">
+            {t.loginSubtitle}
           </p>
         </div>
 
