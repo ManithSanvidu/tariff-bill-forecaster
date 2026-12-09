@@ -50,11 +50,12 @@ export default function LandingPage() {
         <nav className="apple-pill-nav px-3.5 py-2 flex items-center justify-between gap-6 sm:gap-8 max-w-3xl w-full">
           {/* Brand Logo & Name */}
           <Link href="/" className="flex items-center space-x-2.5 pl-1.5 group">
-            <div className="w-8 h-8 rounded-xl bg-black text-white flex items-center justify-center font-bold text-sm shadow-sm group-hover:scale-105 transition-transform">
+            <div className="w-8 h-8 rounded-lg bg-[#0F2922] text-white flex items-center justify-center font-bold text-sm shadow-sm group-hover:scale-105 transition-transform relative">
               <Zap className="w-4 h-4 fill-white" />
+              <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-400 ring-2 ring-white" />
             </div>
-            <span className="font-bold text-sm tracking-tight text-black">
-              TariffPredict
+            <span className="font-bold text-sm tracking-tight text-[#0F2922]">
+              Tariff<span className="text-[#0D9488]">IQ</span>
             </span>
           </Link>
 
@@ -116,9 +117,9 @@ export default function LandingPage() {
       {/* Hero Section */}
       <section className="pt-36 sm:pt-40 pb-16 px-4 max-w-4xl mx-auto text-center">
         {/* Kicker badge */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-black/10 shadow-sm text-xs font-semibold text-black mb-6">
-          <Zap className="w-3.5 h-3.5 fill-black" />
-          <span>Your smart utility tariff safeguard</span>
+        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-[#E4E2DA] shadow-sm text-xs font-semibold text-[#0F2922] mb-6">
+          <span className="w-2 h-2 rounded-full bg-[#0D9488]" />
+          <span>Sri Lanka Utility FinTech · CEB · LECO · NWSDB</span>
         </div>
 
         {/* Hero Title */}
