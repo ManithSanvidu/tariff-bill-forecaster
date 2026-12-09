@@ -31,10 +31,13 @@ class User(Base):
     id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
     email = Column(String(255), unique=True, nullable=True, index=True)
     phone_number = Column(String(50), nullable=True)  # Stored separately from telemetry
+    role = Column(String(30), default="free", nullable=False)  # free, pro, b2b_admin, system_admin
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     # Relationships
     households = relationship("Household", back_populates="user", cascade="all, delete-orphan")
+    organizations = relationship("Organization", back_populates="owner", cascade="all, delete-orphan")
+    subscriptions = relationship("Subscription", back_populates="user", cascade="all, delete-orphan")
 
 
 class Household(Base):
@@ -55,14 +58,21 @@ class Household(Base):
     
     # Target slab warning threshold (e.g., 60, 90, 120 units)
     target_slab_electricity = Column(Integer, default=60)
+    property_id = Column(String(36), ForeignKey("properties.id"), nullable=True, index=True)
+    unit_label = Column(String(100), nullable=True)  # e.g., "Apt 3B" for B2B sub-metering
+    monthly_budget_lkr = Column(Float, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     # Relationships
     user = relationship("User", back_populates="households")
+    property = relationship("Property", back_populates="meters")
     readings = relationship("MeterReading", back_populates="household", cascade="all, delete-orphan")
     billing_cycles = relationship("BillingCycle", back_populates="household", cascade="all, delete-orphan")
     predictions = relationship("Prediction", back_populates="household", cascade="all, delete-orphan")
     alerts = relationship("Alert", back_populates="household", cascade="all, delete-orphan")
+    iot_devices = relationship("IoTDevice", back_populates="household", cascade="all, delete-orphan")
+    notification_preferences = relationship("NotificationPreference", back_populates="household", cascade="all, delete-orphan")
+    referral_leads = relationship("ReferralLead", back_populates="household", cascade="all, delete-orphan")
 
 
 class MeterReading(Base):
@@ -184,3 +194,105 @@ class Alert(Base):
     created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
 
     household = relationship("Household", back_populates="alerts")
+
+
+class Organization(Base):
+    __tablename__ = "organizations"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    name = Column(String(200), nullable=False)
+    owner_user_id = Column(String(36), ForeignKey("users.id"), nullable=False, index=True)
+    plan_tier = Column(String(30), default="b2b", nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    owner = relationship("User", back_populates="organizations")
+    properties = relationship("Property", back_populates="organization", cascade="all, delete-orphan")
+
+
+class Property(Base):
+    __tablename__ = "properties"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    organization_id = Column(String(36), ForeignKey("organizations.id"), nullable=False, index=True)
+    name = Column(String(200), nullable=False)
+    address = Column(String(300), nullable=True)
+    district = Column(String(100), default="Colombo")
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    organization = relationship("Organization", back_populates="properties")
+    meters = relationship("Household", back_populates="property")
+
+
+class IoTDevice(Base):
+    __tablename__ = "iot_devices"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    household_id = Column(String(36), ForeignKey("households.id"), nullable=False, index=True)
+    device_name = Column(String(150), nullable=False)
+    provider = Column(String(50), default="shelly", nullable=False)  # shelly, tuya, esp32, generic
+    utility_type = Column(String(20), default="electricity", nullable=False)
+    api_key_hash = Column(String(64), nullable=False, unique=True, index=True)
+    is_active = Column(Boolean, default=True, nullable=False)
+    last_seen_at = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    household = relationship("Household", back_populates="iot_devices")
+
+
+class Subscription(Base):
+    __tablename__ = "subscriptions"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    user_id = Column(String(36), ForeignKey("users.id"), nullable=False, index=True)
+    organization_id = Column(String(36), ForeignKey("organizations.id"), nullable=True)
+    plan_tier = Column(String(30), default="free", nullable=False)  # free, pro, b2b
+    status = Column(String(30), default="active", nullable=False)  # active, past_due, cancelled
+    payment_provider = Column(String(30), default="manual", nullable=False)  # payhere, stripe, manual
+    external_subscription_id = Column(String(200), nullable=True)
+    current_period_end = Column(DateTime, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+    user = relationship("User", back_populates="subscriptions")
+
+
+class NotificationPreference(Base):
+    __tablename__ = "notification_preferences"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    household_id = Column(String(36), ForeignKey("households.id"), nullable=False, index=True)
+    channel = Column(String(20), nullable=False)  # whatsapp, telegram
+    recipient_address = Column(String(100), nullable=False)  # phone number or telegram chat_id
+    enabled_alerts = Column(String(200), default="ANTI_SLAB_WARNING,ANOMALY,BUDGET")
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    household = relationship("Household", back_populates="notification_preferences")
+
+
+class NotificationLog(Base):
+    __tablename__ = "notification_logs"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    household_id = Column(String(36), ForeignKey("households.id"), nullable=False, index=True)
+    channel = Column(String(20), nullable=False)
+    recipient_address = Column(String(100), nullable=False)
+    alert_type = Column(String(50), nullable=False)
+    message = Column(Text, nullable=False)
+    delivery_status = Column(String(30), default="queued_dry_run", nullable=False)
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+
+class ReferralLead(Base):
+    __tablename__ = "referral_leads"
+
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    household_id = Column(String(36), ForeignKey("households.id"), nullable=False, index=True)
+    partner_type = Column(String(50), nullable=False)  # solar, appliance, iot
+    partner_name = Column(String(150), nullable=False)
+    estimated_monthly_kwh = Column(Float, nullable=True)
+    contact_note = Column(Text, nullable=True)
+    status = Column(String(30), default="pending", nullable=False)  # pending, contacted, converted
+    created_at = Column(DateTime, default=datetime.utcnow, nullable=False)
+
+    household = relationship("Household", back_populates="referral_leads")

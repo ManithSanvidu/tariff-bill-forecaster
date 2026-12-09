@@ -3,7 +3,7 @@ Database session and connection management configured for Supabase PostgreSQL & 
 """
 
 import os
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, inspect, text
 from sqlalchemy.orm import sessionmaker
 from dotenv import load_dotenv
 from app.db.models import Base
@@ -71,10 +71,34 @@ except Exception as e:
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 
+def _ensure_schema_columns(target_engine):
+    """Safely add newly introduced nullable/default columns on existing databases."""
+    inspector = inspect(target_engine)
+    migrations = {
+        "users": {
+            "role": "VARCHAR(30) NOT NULL DEFAULT 'free'",
+        },
+        "households": {
+            "property_id": "VARCHAR(36)",
+            "unit_label": "VARCHAR(100)",
+            "monthly_budget_lkr": "FLOAT",
+        },
+    }
+    with target_engine.begin() as conn:
+        for table_name, cols in migrations.items():
+            if not inspector.has_table(table_name):
+                continue
+            existing = {c["name"] for c in inspector.get_columns(table_name)}
+            for col_name, col_def in cols.items():
+                if col_name not in existing:
+                    conn.execute(text(f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_def}"))
+
+
 def init_db():
-    """Initializes tables in database."""
+    """Initializes tables and lightweight column additions in database."""
     try:
         Base.metadata.create_all(bind=engine)
+        _ensure_schema_columns(engine)
     except Exception as e:
         print(f"Warning: init_db failed: {e}")
 
