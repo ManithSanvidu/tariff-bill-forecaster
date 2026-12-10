@@ -1,49 +1,45 @@
 """
-Open-Meteo API Client
-Fetches historical and forecast weather variables:
-- Daily mean and max temperature (Celsius)
-- Daily precipitation sum (mm)
-- Cooling Degree Days (CDD, base 24°C standard for tropical cooling / AC usage)
-Includes SQLite/in-memory disk caching and graceful fallback.
+Open-Meteo Weather Service
+Fetches historical archive and forecast weather data using httpx with retries,
+1-hour TTL caching, and fallback to cached/historical monthly averages.
 """
 
 from datetime import date, datetime, timedelta
-import json
 import logging
 import os
-import sqlite3
-from pathlib import Path
-from typing import Dict, List, Optional, Tuple, Any
-import requests
+import time
+from typing import Any, Dict, List, Optional, Tuple
+
+import httpx
 
 logger = logging.getLogger(__name__)
 
-CACHE_DB_PATH = Path(__file__).resolve().parent.parent.parent.parent / "data" / "weather_cache.sqlite"
-CACHE_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+# Simple in-memory TTL cache: key -> (expires_at_monotonic, payload)
+_WEATHER_CACHE: Dict[Tuple[float, float, str, str], Tuple[float, Dict[str, Any]]] = {}
+_CACHE_TTL_SECONDS = 3600  # 1 hour
+
+DAILY_VARS = [
+    "temperature_2m_mean",
+    "temperature_2m_max",
+    "temperature_2m_min",
+    "precipitation_sum",
+    "relative_humidity_2m_mean",
+]
 
 
-def init_weather_cache():
-    conn = sqlite3.connect(str(CACHE_DB_PATH))
-    cursor = conn.cursor()
-    cursor.execute("""
-        CREATE TABLE IF NOT EXISTS daily_weather (
-            lat REAL,
-            lon REAL,
-            date TEXT,
-            temp_mean REAL,
-            temp_max REAL,
-            precip_sum REAL,
-            cdd REAL,
-            is_forecast INTEGER,
-            updated_at TEXT,
-            PRIMARY KEY (lat, lon, date)
+def validate_weather_env() -> Tuple[str, str]:
+    """Fail fast if OPEN_METEO_BASE_URL or OPEN_METEO_FORECAST_URL is missing."""
+    archive_url = os.getenv("OPEN_METEO_BASE_URL", "").strip()
+    forecast_url = os.getenv("OPEN_METEO_FORECAST_URL", "").strip()
+    if not archive_url:
+        raise RuntimeError(
+            "Missing required environment variable: OPEN_METEO_BASE_URL"
         )
-    """)
-    conn.commit()
-    conn.close()
-
-
-init_weather_cache()
+    if not forecast_url:
+        raise RuntimeError(
+            "Missing required environment variable: OPEN_METEO_FORECAST_URL"
+        )
+    return archive_url, forecast_url
 
 
 class OpenMeteoClient:
@@ -51,198 +47,180 @@ class OpenMeteoClient:
         self,
         archive_url: Optional[str] = None,
         forecast_url: Optional[str] = None,
-        timeout: int = 10,
-        cdd_base_temp: float = 24.0,  # Base threshold for cooling degree days
+        timeout: float = 10.0,
+        cdd_base_temp: float = 25.0,
     ):
-        self.archive_url = archive_url or os.getenv(
-            "OPEN_METEO_BASE_URL", "https://archive-api.open-meteo.com/v1/archive"
+        env_archive, env_forecast = (
+            (archive_url, forecast_url)
+            if (archive_url and forecast_url)
+            else validate_weather_env()
         )
-        self.forecast_url = forecast_url or os.getenv(
-            "OPEN_METEO_FORECAST_URL", "https://api.open-meteo.com/v1/forecast"
-        )
+        self.archive_url = archive_url or env_archive
+        self.forecast_url = forecast_url or env_forecast
         self.timeout = timeout
         self.cdd_base_temp = cdd_base_temp
 
-    def _get_cached_days(
-        self, lat: float, lon: float, start_date: str, end_date: str
+    def _get_with_retry(self, url: str, params: Dict[str, Any]) -> Dict[str, Any]:
+        """Execute GET via httpx with 2 retries and exponential backoff."""
+        last_exc: Optional[Exception] = None
+        for attempt in range(3):  # initial + 2 retries
+            try:
+                with httpx.Client(timeout=self.timeout) as client:
+                    res = client.get(url, params=params)
+                    res.raise_for_status()
+                    return res.json()
+            except Exception as exc:
+                last_exc = exc
+                if attempt < 2:
+                    time.sleep(0.5 * (2 ** attempt))
+        raise last_exc  # type: ignore[misc]
+
+    def _parse_daily(
+        self,
+        data: Dict[str, Any],
+        is_forecast: bool,
+        allowed_dates: Optional[set] = None,
     ) -> Dict[str, Dict[str, Any]]:
-        conn = sqlite3.connect(str(CACHE_DB_PATH))
-        cursor = conn.cursor()
-        cursor.execute(
-            """
-            SELECT date, temp_mean, temp_max, precip_sum, cdd, is_forecast
-            FROM daily_weather
-            WHERE round(lat, 2) = round(?, 2) AND round(lon, 2) = round(?, 2)
-            AND date >= ? AND date <= ?
-            """,
-            (lat, lon, start_date, end_date),
-        )
-        rows = cursor.fetchall()
-        conn.close()
-        return {
-            row[0]: {
-                "date": row[0],
-                "temp_mean": row[1],
-                "temp_max": row[2],
-                "precip_sum": row[3],
-                "cdd": row[4],
-                "is_forecast": bool(row[5]),
+        daily = data.get("daily", {})
+        dates = daily.get("time", [])
+        t_means = daily.get("temperature_2m_mean", [])
+        t_maxs = daily.get("temperature_2m_max", [])
+        t_mins = daily.get("temperature_2m_min", [])
+        precips = daily.get("precipitation_sum", [])
+        humids = daily.get("relative_humidity_2m_mean", [])
+
+        parsed: Dict[str, Dict[str, Any]] = {}
+        for i, d_str in enumerate(dates):
+            if allowed_dates is not None and d_str not in allowed_dates:
+                continue
+            tm = t_means[i] if i < len(t_means) and t_means[i] is not None else 28.0
+            tx = t_maxs[i] if i < len(t_maxs) and t_maxs[i] is not None else 31.0
+            tn = t_mins[i] if i < len(t_mins) and t_mins[i] is not None else 25.0
+            pr = precips[i] if i < len(precips) and precips[i] is not None else 0.0
+            hm = humids[i] if i < len(humids) and humids[i] is not None else 78.0
+            cdd = max(0.0, tm - self.cdd_base_temp)
+            parsed[d_str] = {
+                "date": d_str,
+                "temp_mean": round(float(tm), 2),
+                "temp_max": round(float(tx), 2),
+                "temp_min": round(float(tn), 2),
+                "precip_sum": round(float(pr), 2),
+                "humidity_mean": round(float(hm), 2),
+                "cdd": round(float(cdd), 2),
+                "is_forecast": is_forecast,
             }
-            for row in rows
-        }
+        return parsed
 
-    def _save_cache_days(self, lat: float, lon: float, records: List[Dict[str, Any]]) -> None:
-        if not records:
-            return
-        conn = sqlite3.connect(str(CACHE_DB_PATH))
-        cursor = conn.cursor()
-        now_str = datetime.utcnow().isoformat()
-        cursor.executemany(
-            """
-            INSERT OR REPLACE INTO daily_weather
-            (lat, lon, date, temp_mean, temp_max, precip_sum, cdd, is_forecast, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """,
-            [
-                (
-                    lat,
-                    lon,
-                    r["date"],
-                    r["temp_mean"],
-                    r["temp_max"],
-                    r["precip_sum"],
-                    r["cdd"],
-                    1 if r.get("is_forecast") else 0,
-                    now_str,
-                )
-                for r in records
-            ],
-        )
-        conn.commit()
-        conn.close()
-
-    def get_weather_for_range(
+    def get_weather_bundle(
         self,
         lat: float,
         lon: float,
-        start_date: date,
-        end_date: date,
-    ) -> List[Dict[str, Any]]:
+        start_date: str,
+        end_date: str,
+    ) -> Dict[str, Any]:
         """
-        Retrieves daily weather for a given date range. Uses cached data where possible,
-        and queries Open-Meteo Archive (for past dates) and Forecast (for current/future dates).
-        Returns gracefully with synthetic/seasonal defaults if the network fails.
+        Fetch daily weather for [start_date, end_date] merging Open-Meteo archive
+        (historical days) and forecast (today + future days).
+        Returns {"days": [...], "weather_source": "open-meteo" | "fallback"}.
         """
-        start_str = start_date.isoformat()
-        end_str = end_date.isoformat()
-        cached = self._get_cached_days(lat, lon, start_str, end_str)
+        cache_key = (round(lat, 2), round(lon, 2), start_date, end_date)
+        now_mono = time.monotonic()
+        cached_entry = _WEATHER_CACHE.get(cache_key)
+        if cached_entry and cached_entry[0] > now_mono:
+            return cached_entry[1]
 
-        all_dates = []
-        curr = start_date
-        while curr <= end_date:
-            all_dates.append(curr)
-            curr += timedelta(days=1)
-
-        missing_dates = [d for d in all_dates if d.isoformat() not in cached]
+        s_date = date.fromisoformat(start_date)
+        e_date = date.fromisoformat(end_date)
         today = date.today()
 
-        if missing_dates:
-            try:
-                # Query historical archive for dates older than today
-                hist_dates = [d for d in missing_dates if d < today]
-                forecast_dates = [d for d in missing_dates if d >= today]
-                new_records = []
+        all_dates: List[date] = []
+        cur = s_date
+        while cur <= e_date:
+            all_dates.append(cur)
+            cur += timedelta(days=1)
 
-                if hist_dates:
-                    h_start = min(hist_dates).isoformat()
-                    h_end = min(max(hist_dates), today - timedelta(days=1)).isoformat()
-                    params = {
-                        "latitude": lat,
-                        "longitude": lon,
-                        "start_date": h_start,
-                        "end_date": h_end,
-                        "daily": ["temperature_2m_mean", "temperature_2m_max", "precipitation_sum"],
-                        "timezone": "auto",
-                    }
-                    res = requests.get(self.archive_url, params=params, timeout=self.timeout)
-                    if res.status_code == 200:
-                        data = res.json().get("daily", {})
-                        dates = data.get("time", [])
-                        t_means = data.get("temperature_2m_mean", [])
-                        t_maxs = data.get("temperature_2m_max", [])
-                        precips = data.get("precipitation_sum", [])
-                        for i, d_str in enumerate(dates):
-                            tm = t_means[i] if i < len(t_means) and t_means[i] is not None else 28.0
-                            tx = t_maxs[i] if i < len(t_maxs) and t_maxs[i] is not None else 31.0
-                            pr = precips[i] if i < len(precips) and precips[i] is not None else 0.0
-                            cdd = max(0.0, tm - self.cdd_base_temp)
-                            rec = {
-                                "date": d_str,
-                                "temp_mean": tm,
-                                "temp_max": tx,
-                                "precip_sum": pr,
-                                "cdd": cdd,
-                                "is_forecast": False,
-                            }
-                            new_records.append(rec)
-                            cached[d_str] = rec
+        # Archive API covers historical days up to ~2 days ago; forecast covers recent + future
+        archive_cutoff = today - timedelta(days=2)
+        hist_dates = [d for d in all_dates if d <= archive_cutoff]
+        forecast_dates = [d for d in all_dates if d > archive_cutoff]
 
-                if forecast_dates:
-                    # Query forecast API
-                    params = {
-                        "latitude": lat,
-                        "longitude": lon,
-                        "daily": ["temperature_2m_mean", "temperature_2m_max", "precipitation_sum"],
-                        "timezone": "auto",
-                        "forecast_days": 14,
-                    }
-                    res = requests.get(self.forecast_url, params=params, timeout=self.timeout)
-                    if res.status_code == 200:
-                        data = res.json().get("daily", {})
-                        dates = data.get("time", [])
-                        t_means = data.get("temperature_2m_mean", [])
-                        t_maxs = data.get("temperature_2m_max", [])
-                        precips = data.get("precipitation_sum", [])
-                        for i, d_str in enumerate(dates):
-                            if d_str in [d.isoformat() for d in forecast_dates]:
-                                tm = t_means[i] if i < len(t_means) and t_means[i] is not None else 28.5
-                                tx = t_maxs[i] if i < len(t_maxs) and t_maxs[i] is not None else 31.5
-                                pr = precips[i] if i < len(precips) and precips[i] is not None else 1.0
-                                cdd = max(0.0, tm - self.cdd_base_temp)
-                                rec = {
-                                    "date": d_str,
-                                    "temp_mean": tm,
-                                    "temp_max": tx,
-                                    "precip_sum": pr,
-                                    "cdd": cdd,
-                                    "is_forecast": True,
-                                }
-                                new_records.append(rec)
-                                cached[d_str] = rec
+        merged: Dict[str, Dict[str, Any]] = {}
+        weather_source = "open-meteo"
 
-                if new_records:
-                    self._save_cache_days(lat, lon, new_records)
+        try:
+            if hist_dates:
+                h_start = min(hist_dates).isoformat()
+                h_end = max(hist_dates).isoformat()
+                logger.info(
+                    "Fetching Open-Meteo archive weather: %s to %s (lat=%.4f, lon=%.4f)",
+                    h_start, h_end, lat, lon,
+                )
+                params = {
+                    "latitude": lat,
+                    "longitude": lon,
+                    "start_date": h_start,
+                    "end_date": h_end,
+                    "daily": DAILY_VARS,
+                    "timezone": "Asia/Colombo",
+                }
+                raw = self._get_with_retry(self.archive_url, params)
+                merged.update(self._parse_daily(raw, is_forecast=False))
 
-            except Exception as e:
-                logger.warning(f"Weather API request failed, falling back to seasonal estimates: {e}")
+            if forecast_dates:
+                f_start = min(forecast_dates).isoformat()
+                f_end = max(forecast_dates).isoformat()
+                logger.info(
+                    "Fetching Open-Meteo forecast weather: %s to %s (lat=%.4f, lon=%.4f)",
+                    f_start, f_end, lat, lon,
+                )
+                params = {
+                    "latitude": lat,
+                    "longitude": lon,
+                    "daily": DAILY_VARS,
+                    "timezone": "Asia/Colombo",
+                    "past_days": 2,
+                    "forecast_days": 16,
+                }
+                raw = self._get_with_retry(self.forecast_url, params)
+                allowed = {d.isoformat() for d in forecast_dates}
+                merged.update(
+                    self._parse_daily(raw, is_forecast=True, allowed_dates=allowed)
+                )
+        except Exception as exc:
+            logger.warning("Open-Meteo request failed, using fallback: %s", exc)
+            weather_source = "fallback"
+            if cached_entry:
+                # Return stale cache with fallback flag
+                stale = dict(cached_entry[1])
+                stale["weather_source"] = "fallback"
+                return stale
 
-        # Assemble complete list with fallback for any remaining missing dates
-        results = []
+        results: List[Dict[str, Any]] = []
         for d in all_dates:
             d_str = d.isoformat()
-            if d_str in cached:
-                results.append(cached[d_str])
+            if d_str in merged:
+                results.append(merged[d_str])
             else:
-                # Typical tropical Sri Lankan weather default: 28.5 C mean, 31.5 C max, 1.5mm rain
+                weather_source = "fallback" if weather_source == "fallback" else weather_source
                 tm = 28.5
-                cdd = max(0.0, tm - self.cdd_base_temp)
                 results.append({
                     "date": d_str,
                     "temp_mean": tm,
                     "temp_max": 31.5,
+                    "temp_min": 25.5,
                     "precip_sum": 1.5,
-                    "cdd": cdd,
+                    "humidity_mean": 78.0,
+                    "cdd": round(max(0.0, tm - self.cdd_base_temp), 2),
                     "is_forecast": d >= today,
                 })
 
-        return results
+        bundle = {"days": results, "weather_source": weather_source}
+        if weather_source == "open-meteo":
+            _WEATHER_CACHE[cache_key] = (now_mono + _CACHE_TTL_SECONDS, bundle)
+        return bundle
+
+    def get_weather_for_range(
+        self, lat: float, lon: float, start_date: str, end_date: str
+    ) -> List[Dict[str, Any]]:
+        """Backwards-compatible helper returning just the list of daily dicts."""
+        return self.get_weather_bundle(lat, lon, start_date, end_date)["days"]

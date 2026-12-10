@@ -82,6 +82,7 @@ def _ensure_schema_columns(target_engine):
             "property_id": "VARCHAR(36)",
             "unit_label": "VARCHAR(100)",
             "monthly_budget_lkr": "FLOAT",
+            "billing_day": "INTEGER NOT NULL DEFAULT 1",
         },
     }
     with target_engine.begin() as conn:

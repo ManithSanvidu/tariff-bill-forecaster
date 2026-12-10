@@ -10,7 +10,7 @@ Endpoints:
 """
 
 from datetime import date, datetime
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, Tuple
 from fastapi import FastAPI, Depends, HTTPException, Query, UploadFile, File
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
@@ -36,13 +36,18 @@ from app.db.session import get_db, init_db
 from app.db.models import Household, MeterReading, Alert, Prediction, BillingCycle
 from app.tariff_engine.engine import TariffEngine
 from app.services.cleaner import ReadingValidator
-from app.services.weather import OpenMeteoClient
+from app.services.cycle import compute_cycle
+from app.services.weather import OpenMeteoClient, validate_weather_env
+
+# Fail fast if Open-Meteo URLs are missing from environment
+validate_weather_env()
 from app.api.auth import router as auth_router
 from app.api.b2b import router as b2b_router
 from app.api.iot import router as iot_router
 from app.api.notifications import router as notifications_router
 from app.api.billing import router as billing_router
 from app.api.admin_tariffs import router as admin_tariffs_router
+from app.api.ocr import router as ocr_router
 
 app = FastAPI(
     title="Tiered Utility Tariff Arbitrage & Disaggregation Predictor API",
@@ -56,6 +61,7 @@ app.include_router(iot_router)
 app.include_router(notifications_router)
 app.include_router(billing_router)
 app.include_router(admin_tariffs_router)
+app.include_router(ocr_router)
 
 # Global exception handler so that serverless errors return detailed JSON instead of crashing
 @app.exception_handler(Exception)
@@ -333,43 +339,12 @@ def get_household_projection(
         }
     elif len(readings) == 1:
         single_r = readings[0]
-        tariff = tariff_engine.find_tariff(utility=utility_type, provider=provider)
-        return {
-            "household_id": household_id,
-            "utility_type": utility_type,
-            "has_readings": True,
-            "readings_count": 1,
-            "initial_reading": single_r.cumulative_reading,
-            "initial_reading_date": single_r.reading_date.isoformat(),
-            "days_elapsed": 1,
-            "remaining_days": 29,
-            "units_so_far": 0.0,
-            "projection": {
-                "units_low": 0.0,
-                "units_likely": 0.0,
-                "units_high": 0.0,
-                "bill_low_lkr": 0.0,
-                "bill_likely_lkr": 0.0,
-                "bill_high_lkr": 0.0,
-            },
-            "disaggregation": {
-                "baseline_units": 0.0,
-                "weather_driven_units": 0.0,
-                "run_rate_baseline": 0.0,
-            },
-            "slab_status": {
-                "current_slab": 0,
-                "next_slab": 30 if utility_type == "electricity" else 5,
-                "progress_percent": 0.0,
-            },
-            "tariff_meta": {
-                "tariff_id": tariff["tariff_id"],
-                "tariff_name": tariff["name"],
-                "verified": tariff.get("verified", False),
-                "warning": tariff.get("verification_todo"),
-            },
-            "message": "Initial reading recorded. Add a second reading after a few days to calculate burn-rate.",
-        }
+        billing_day = getattr(hh, "billing_day", 1) or 1
+        c = compute_cycle(single_r.reading_date, billing_day=billing_day)
+        days_elapsed = c.days_elapsed
+        cycle_days_elapsed = c.days_elapsed
+        remaining_days = c.days_remaining
+        units_so_far = max(0.5, float(single_r.cumulative_reading))
     else:
         # Scope readings to the active billing cycle
         latest_date = readings[-1].reading_date
@@ -395,31 +370,34 @@ def get_household_projection(
         intervals, _ = validator.validate_and_clean_sequence(raw_seq)
 
         valid_intervals = [inv for inv in intervals if not inv.is_meter_reset]
+        billing_day = getattr(hh, "billing_day", 1) or 1
+        c = compute_cycle(latest_date, billing_day=billing_day)
         if valid_intervals:
             days_elapsed = sum(inv.days for inv in valid_intervals)
             units_so_far = sum(inv.units_consumed for inv in valid_intervals)
         else:
-            days_elapsed = max(1, (cycle_readings[-1].reading_date - cycle_readings[0].reading_date).days)
+            days_elapsed = c.days_elapsed
             units_so_far = max(0.5, cycle_readings[-1].cumulative_reading - cycle_readings[0].cumulative_reading)
 
-        days_elapsed = max(1, min(30, days_elapsed))
+        days_elapsed = max(1, days_elapsed)
         units_so_far = max(0.5, units_so_far)
-        remaining_days = max(0, 30 - days_elapsed)
+        cycle_days_elapsed = c.days_elapsed
+        remaining_days = c.days_remaining
 
     # Weather forecast CDD calculation (only applies to electricity cooling/AC)
     remaining_forecast_cdd = 0.0
     if utility_type == "electricity" and remaining_days > 0:
         try:
             weather_client = OpenMeteoClient()
-            lat = getattr(hh, "lat", 6.9271) or 6.9271
-            lon = getattr(hh, "lon", 79.8612) or 79.8612
+            lat = getattr(hh, "latitude", 6.9271) or 6.9271
+            lon = getattr(hh, "longitude", 79.8612) or 79.8612
             today_str = date.today().isoformat()
             from datetime import timedelta
             end_str = (date.today() + timedelta(days=remaining_days)).isoformat()
             w_data = weather_client.get_weather_for_range(
                 lat=lat, lon=lon, start_date=today_str, end_date=end_str
             )
-            forecast_cdd = sum(d.get("cdd", 0.0) for d in w_data.values() if d.get("is_forecast"))
+            forecast_cdd = sum(d.get("cdd", 0.0) for d in w_data if d.get("is_forecast"))
             remaining_forecast_cdd = round(forecast_cdd, 1) if forecast_cdd > 0 else round(0.8 * remaining_days, 1)
         except Exception:
             remaining_forecast_cdd = round(0.8 * remaining_days, 1)
@@ -453,7 +431,7 @@ def get_household_projection(
         "utility_type": utility_type,
         "has_readings": True,
         "readings_count": len(readings),
-        "days_elapsed": days_elapsed,
+        "days_elapsed": cycle_days_elapsed,
         "remaining_days": remaining_days,
         "units_so_far": round(units_so_far, 1),
         "projection": {
@@ -546,17 +524,257 @@ def get_household_trends(
         .order_by(BillingCycle.start_date.asc())
         .all()
     )
+    hh = db.query(Household).filter_by(id=household_id).first()
+    lat = getattr(hh, "latitude", 6.9271) if hh else 6.9271
+    lon = getattr(hh, "longitude", 79.8612) if hh else 79.8612
+    weather_client = OpenMeteoClient()
+
+    def _cycle_weather(start_d: date, end_d: date) -> Tuple[float, float]:
+        try:
+            bundle = weather_client.get_weather_bundle(
+                lat=lat, lon=lon, start_date=start_d.isoformat(), end_date=end_d.isoformat()
+            )
+            days = bundle.get("days", [])
+            if days:
+                mean_t = round(sum(d.get("temp_mean", 28.5) for d in days) / len(days), 1)
+                rain = round(sum(d.get("precip_sum", 0.0) for d in days), 1)
+                return mean_t, rain
+        except Exception:
+            pass
+        return 28.5, 120.0
+
     if cycles:
-        trends = [
-            {
+        trends = []
+        for c in cycles:
+            mean_t, rain = _cycle_weather(c.start_date, c.end_date)
+            trends.append({
                 "cycle": c.start_date.strftime("%b %Y"),
                 "units": round(c.billed_units or 0.0, 1),
                 "bill_lkr": round(c.billed_amount_lkr or 0.0, 1),
-                "mean_temp": 28.5,
-                "rainfall_mm": 120.0,
-            }
-            for c in cycles
-        ]
+                "mean_temp": mean_t,
+                "rainfall_mm": rain,
+            })
         return {"household_id": household_id, "trends": trends}
 
-    return {"household_id": household_id, "trends": []}
+    readings = (
+        db.query(MeterReading)
+        .filter_by(household_id=household_id, utility_type=utility_type)
+        .order_by(MeterReading.reading_date.asc(), MeterReading.created_at.asc())
+        .all()
+    )
+    if not readings:
+        return {"household_id": household_id, "trends": []}
+
+    from collections import defaultdict
+    by_month: Dict[str, List[MeterReading]] = defaultdict(list)
+    for r in readings:
+        by_month[r.reading_date.strftime("%Y-%m")].append(r)
+
+    trends = []
+    for ym in sorted(by_month.keys()):
+        rs = by_month[ym]
+        units = (
+            max(0.0, rs[-1].cumulative_reading - rs[0].cumulative_reading)
+            if len(rs) >= 2
+            else float(rs[0].cumulative_reading)
+        )
+        mean_t, rain = _cycle_weather(rs[0].reading_date, rs[-1].reading_date)
+        trends.append({
+            "cycle": rs[0].reading_date.strftime("%b %Y"),
+            "units": round(units, 1),
+            "bill_lkr": 0.0,
+            "mean_temp": mean_t,
+            "rainfall_mm": rain,
+        })
+    return {"household_id": household_id, "trends": trends}
+
+
+def _build_api_projection_payload(
+    db: Session,
+    household_id: str,
+    utility_type: str = "electricity",
+) -> Dict[str, Any]:
+    """
+    Build the canonical /api/readings and /api/projection response payload:
+    {reading, cycle, usage, projection, bill, alert}.
+    """
+    hh = db.query(Household).filter_by(id=household_id).first()
+    if not hh:
+        hh = Household(id=household_id, nickname="Primary Residence", billing_day=1)
+        db.add(hh)
+        db.commit()
+        db.refresh(hh)
+
+    billing_day = getattr(hh, "billing_day", 1) or 1
+    provider = hh.electricity_provider if utility_type == "electricity" else hh.water_provider
+    lat = getattr(hh, "latitude", 6.9271) or 6.9271
+    lon = getattr(hh, "longitude", 79.8612) or 79.8612
+
+    readings = (
+        db.query(MeterReading)
+        .filter_by(household_id=household_id, utility_type=utility_type)
+        .order_by(MeterReading.reading_date.asc(), MeterReading.created_at.asc())
+        .all()
+    )
+
+    if not readings:
+        c = compute_cycle(date.today(), billing_day=billing_day)
+        empty_bill = tariff_engine.compute_bill(0.0, utility=utility_type, provider=provider)
+        return {
+            "reading": None,
+            "cycle": {
+                "start": c.start.isoformat(),
+                "end": c.end.isoformat(),
+                "length_days": c.length_days,
+                "days_elapsed": c.days_elapsed,
+                "days_remaining": c.days_remaining,
+                "elapsed_pct": c.elapsed_pct,
+            },
+            "usage": {"units_so_far": 0.0, "daily_avg_so_far": 0.0},
+            "projection": {
+                "month_end_units": 0.0,
+                "low": 0.0,
+                "high": 0.0,
+                "confidence": "no readings",
+                "weather_source": "none",
+            },
+            "bill": {
+                "projected_total": empty_bill["total"],
+                "low": empty_bill["total"],
+                "high": empty_bill["total"],
+                "slab_breakdown": empty_bill["slab_breakdown"],
+                "current_slab": empty_bill["current_slab"],
+            },
+            "alert": {
+                "triggered": False,
+                "units_to_next_slab": 0.0,
+                "extra_cost": 0.0,
+                "daily_budget_units": 0.0,
+            },
+        }
+
+    latest_r = readings[-1]
+    c = compute_cycle(latest_r.reading_date, billing_day=billing_day)
+
+    cycle_readings = [r for r in readings if c.start <= r.reading_date <= c.end]
+    prior_readings = [r for r in readings if r.reading_date < c.start]
+
+    if len(cycle_readings) >= 2:
+        units_so_far = max(0.0, float(cycle_readings[-1].cumulative_reading - cycle_readings[0].cumulative_reading))
+    elif len(cycle_readings) == 1 and prior_readings:
+        units_so_far = max(0.0, float(cycle_readings[0].cumulative_reading - prior_readings[-1].cumulative_reading))
+    else:
+        units_so_far = max(0.0, float(latest_r.cumulative_reading))
+
+    daily_avg_so_far = round(units_so_far / max(1, c.days_elapsed), 2)
+
+    weather_bundle = OpenMeteoClient().get_weather_bundle(
+        lat=lat,
+        lon=lon,
+        start_date=c.start.isoformat(),
+        end_date=c.end.isoformat(),
+    )
+    weather_source = weather_bundle["weather_source"]
+    remaining_cdd = sum(
+        d.get("cdd", 0.0) for d in weather_bundle["days"] if d.get("is_forecast")
+    )
+
+    last_settled = (
+        db.query(BillingCycle)
+        .filter_by(household_id=household_id, utility_type=utility_type, is_settled=True)
+        .order_by(BillingCycle.end_date.desc())
+        .first()
+    )
+    prev_cycle_units = last_settled.billed_units if last_settled and last_settled.billed_units else None
+
+    ml_res = forecaster.predict_units(
+        days_elapsed=c.days_elapsed,
+        units_so_far=max(0.5, units_so_far),
+        remaining_days=c.days_remaining,
+        remaining_forecast_cdd=round(remaining_cdd, 1) if utility_type == "electricity" else 0.0,
+        previous_cycle_units=prev_cycle_units,
+    )
+
+    month_end_units = ml_res["projected_units_likely"]
+    low_units = ml_res["projected_units_low"]
+    high_units = ml_res["projected_units_high"]
+    confidence = "80% interval"
+    if c.days_elapsed < 3:
+        low_units = round(max(units_so_far, month_end_units * 0.7), 1)
+        high_units = round(month_end_units * 1.35, 1)
+        confidence = "low confidence (sparse readings < 3 days)"
+
+    bill_proj = tariff_engine.compute_bill(month_end_units, utility=utility_type, provider=provider)
+    bill_low = tariff_engine.compute_bill(low_units, utility=utility_type, provider=provider)
+    bill_high = tariff_engine.compute_bill(high_units, utility=utility_type, provider=provider)
+
+    threshold = float(hh.target_slab_electricity or 60) if utility_type == "electricity" else 15.0
+    triggered = month_end_units > threshold
+    units_over = round(max(0.0, month_end_units - threshold), 1)
+    if triggered:
+        bill_at_threshold = tariff_engine.compute_bill(threshold, utility=utility_type, provider=provider)
+        extra_cost = round(max(0.0, bill_proj["total"] - bill_at_threshold["total"]), 2)
+        daily_budget = round(max(0.0, (threshold - units_so_far) / max(1, c.days_remaining)), 2)
+    else:
+        extra_cost = 0.0
+        daily_budget = round(max(0.0, (threshold - units_so_far) / max(1, c.days_remaining)), 2)
+
+    return {
+        "reading": {
+            "cumulative_kwh": latest_r.cumulative_reading,
+            "reading_date": latest_r.reading_date.isoformat(),
+            "input_method": latest_r.input_source,
+        },
+        "cycle": {
+            "start": c.start.isoformat(),
+            "end": c.end.isoformat(),
+            "length_days": c.length_days,
+            "days_elapsed": c.days_elapsed,
+            "days_remaining": c.days_remaining,
+            "elapsed_pct": c.elapsed_pct,
+        },
+        "usage": {
+            "units_so_far": round(units_so_far, 1),
+            "daily_avg_so_far": daily_avg_so_far,
+        },
+        "projection": {
+            "month_end_units": month_end_units,
+            "low": low_units,
+            "high": high_units,
+            "confidence": confidence,
+            "weather_source": weather_source,
+        },
+        "bill": {
+            "projected_total": bill_proj["total"],
+            "low": bill_low["total"],
+            "high": bill_high["total"],
+            "slab_breakdown": bill_proj["slab_breakdown"],
+            "current_slab": bill_proj["current_slab"],
+        },
+        "alert": {
+            "triggered": triggered,
+            "units_to_next_slab": units_over,
+            "extra_cost": extra_cost,
+            "daily_budget_units": daily_budget,
+        },
+    }
+
+
+@app.post("/api/readings")
+def api_add_meter_reading(reading: ReadingCreateRequest, db: Session = Depends(get_db)):
+    add_meter_reading(reading, db)
+    return _build_api_projection_payload(db, reading.household_id, reading.utility_type)
+
+
+@app.get("/api/projection")
+def api_get_projection(
+    account_id: str = Query(...),
+    utility_type: str = Query("electricity"),
+    db: Session = Depends(get_db),
+):
+    return _build_api_projection_payload(db, account_id, utility_type)
+
+
+@app.post("/api/ocr", response_model=OCRExtractResponse)
+async def api_ocr_extract(file: UploadFile = File(...)):
+    return await extract_ocr_meter_reading(file)

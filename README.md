@@ -44,10 +44,23 @@ This automatically launches both:
 ### Option B: Manual Terminal Execution
 
 #### 1. Start the FastAPI Backend
+
 ```bash
-# In terminal 1:
-.venv\Scripts\python.exe -m uvicorn app.api.routes:app --app-dir backend --host 127.0.0.1 --port 8000 --reload
+# Navigate to the backend directory
+cd backend
+
+# Activate the virtual environment (Windows)
+.venv\Scripts\activate
+
+# Start the FastAPI server
+uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 ```
+
+The backend will be available at:
+
+- **API:** http://127.0.0.1:8000
+- **Swagger API Documentation:** http://127.0.0.1:8000/docs
+- **ReDoc Documentation:** http://127.0.0.1:8000/redoc
 
 #### 2. Start the Next.js Frontend
 ```bash

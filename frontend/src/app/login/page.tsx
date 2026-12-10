@@ -3,14 +3,13 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Zap, Lock, Mail, ArrowRight, ShieldCheck, CheckCircle2 } from "lucide-react";
-
+import { Zap, Lock, Mail, ArrowRight } from "lucide-react";
+import Navbar from "@/components/Navbar";
+import { FadeInUp } from "@/components/MotionPrimitives";
 import { API_BASE_URL } from "../lib/api";
-import { useLanguage } from "../lib/useLanguage";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { t } = useLanguage();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -38,100 +37,103 @@ export default function LoginPage() {
       localStorage.setItem("household_id", data.household_id);
 
       router.push("/dashboard");
-    } catch (err: any) {
-      setError(err.message || "Failed to sign in. Please try again.");
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : "Failed to sign in. Please try again.";
+      setError(message);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <main className="min-h-screen p-4 sm:p-8 flex items-center justify-center font-sans hero-scenic-backdrop">
-      <div className="w-full max-w-md apple-dock-card overflow-hidden shadow-2xl p-8 sm:p-9 relative">
-        {/* Header Icon & Title */}
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-block group mb-3">
-            <div className="w-12 h-12 mx-auto rounded-xl bg-[#0F2922] text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
-              <Zap className="w-6 h-6 fill-white" />
-            </div>
-          </Link>
-          <h1 className="text-2xl font-extrabold text-[#0F2922] tracking-tight">{t.loginTitle}</h1>
-          <p className="text-xs text-[#5C6660] mt-1.5">
-            {t.loginSubtitle}
-          </p>
-        </div>
+    <div className="min-h-screen bg-[#F6F6F3] text-[#151515]">
+      <Navbar />
 
-        {error && (
-          <div className="mb-5 p-3.5 bg-red-50 border border-red-200 text-red-700 text-xs rounded-2xl flex items-center space-x-2">
-            <span>{error}</span>
-          </div>
-        )}
-
-        <form onSubmit={handleLogin} className="space-y-4 text-xs font-medium">
-          <div>
-            <label className="block font-bold text-gray-700 mb-1.5">Email Address</label>
-            <div className="relative">
-              <input
-                type="email"
-                required
-                placeholder="e.g. household@ceb.lk"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-9 pr-3 py-2.5 border border-black/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-black bg-white/80"
-              />
-              <Mail className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
+      <main className="mx-auto flex max-w-md flex-col justify-center px-4 py-16 sm:py-24">
+        <FadeInUp>
+          <div className="tq-card p-8 sm:p-10">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#102C24] text-white">
+                <Zap className="h-4 w-4 text-[#19B89A]" />
+              </div>
+              <span className="text-sm font-semibold text-[#777873]">
+                Welcome back
+              </span>
             </div>
-          </div>
 
-          <div>
-            <div className="flex justify-between items-center mb-1.5">
-              <label className="block font-bold text-gray-700">Password</label>
-              <a href="#" className="text-[11px] text-gray-500 hover:text-black hover:underline">
-                Forgot?
-              </a>
-            </div>
-            <div className="relative">
-              <input
-                type="password"
-                required
-                placeholder="••••••••"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-9 pr-3 py-2.5 border border-black/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-black bg-white/80"
-              />
-              <Lock className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
-            </div>
-          </div>
+            <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-[#151515]">
+              Sign in to TariffQ
+            </h1>
+            <p className="mt-2 text-sm text-[#777873]">
+              Access your household meter forecasts and Anti-Slab Alerts.
+            </p>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full apple-btn-black py-3 text-xs flex items-center justify-center space-x-2 mt-2 disabled:opacity-50"
-          >
-            {loading ? (
-              <span>Authenticating...</span>
-            ) : (
-              <>
-                <span>Sign In</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </>
+            {error && (
+              <div className="mt-5 rounded-2xl border border-[#D94C45]/30 bg-[#D94C45]/10 px-4 py-3 text-xs font-medium text-[#D94C45]">
+                {error}
+              </div>
             )}
-          </button>
-        </form>
 
-        <div className="mt-8 pt-5 border-t border-black/[0.06] text-center text-xs text-gray-500">
-          Don't have a registered meter?{" "}
-          <Link href="/register" className="font-bold text-black hover:underline">
-            Register Household
-          </Link>
-        </div>
+            <form onSubmit={handleLogin} className="mt-7 space-y-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#777873]">
+                  Email Address
+                </label>
+                <div className="relative mt-2">
+                  <Mail className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#777873]" />
+                  <input
+                    type="email"
+                    required
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full rounded-2xl border border-[#E5E4DE] bg-[#F6F6F3] py-3 pl-11 pr-4 text-sm text-[#151515] outline-none transition-colors focus:border-[#102C24] focus:bg-white"
+                  />
+                </div>
+              </div>
 
-        <div className="mt-4 text-center">
-          <Link href="/" className="text-xs text-gray-400 hover:text-black transition">
-            ← Back to Home
-          </Link>
-        </div>
-      </div>
-    </main>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#777873]">
+                  Password
+                </label>
+                <div className="relative mt-2">
+                  <Lock className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#777873]" />
+                  <input
+                    type="password"
+                    required
+                    autoComplete="current-password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full rounded-2xl border border-[#E5E4DE] bg-[#F6F6F3] py-3 pl-11 pr-4 text-sm text-[#151515] outline-none transition-colors focus:border-[#102C24] focus:bg-white"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="tq-btn-primary mt-2 flex w-full items-center justify-center gap-2 py-3.5 text-sm disabled:opacity-60"
+              >
+                <span>{loading ? "Signing in..." : "Sign In"}</span>
+                <ArrowRight className="h-4 w-4" />
+              </button>
+            </form>
+
+            <p className="mt-6 text-center text-xs text-[#777873]">
+              New to TariffQ?{" "}
+              <Link
+                href="/register"
+                className="font-semibold text-[#102C24] hover:underline"
+              >
+                Create a household account
+              </Link>
+            </p>
+          </div>
+        </FadeInUp>
+      </main>
+    </div>
   );
 }
