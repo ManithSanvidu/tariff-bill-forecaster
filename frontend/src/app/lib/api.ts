@@ -103,7 +103,12 @@ export const b2bApi = {
 
   addMeter: (
     propertyId: string,
-    payload: { utility: "electricity" | "water"; meter_number: string; tenant_name?: string }
+    payload: {
+      unit_label: string;
+      electricity_provider?: string;
+      water_provider?: string;
+      target_slab_electricity?: number;
+    }
   ) =>
     apiFetch<B2BMeter>(`/b2b/properties/${propertyId}/meters`, {
       method: "POST",

@@ -40,9 +40,9 @@ export default function B2BPortalPage() {
 
   // Add Meter form
   const [selectedPropId, setSelectedPropId] = useState<string>("");
-  const [meterUtility, setMeterUtility] = useState<"electricity" | "water">("electricity");
-  const [meterNumber, setMeterNumber] = useState("");
-  const [tenantName, setTenantName] = useState("");
+  const [unitLabel, setUnitLabel] = useState("");
+  const [electricityProvider, setElectricityProvider] = useState("CEB");
+  const [targetSlab, setTargetSlab] = useState(60);
 
   useEffect(() => {
     const saved = localStorage.getItem("tariffiq_b2b_org_id");
@@ -92,7 +92,10 @@ export default function B2BPortalPage() {
       b2bApi
         .listOrganizations()
         .then((res) => setDiscoveredOrgs(res.organizations || []))
-        .catch(() => setDiscoveredOrgs([]));
+        .catch((err) => {
+          setDiscoveredOrgs([]);
+          setError(err instanceof Error ? err.message : "Failed to load organizations");
+        });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orgId]);
@@ -159,17 +162,17 @@ export default function B2BPortalPage() {
 
   const handleAddMeter = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selectedPropId || !meterNumber.trim()) return;
+    if (!selectedPropId || !unitLabel.trim()) return;
     setLoading(true);
     setError(null);
     try {
       await b2bApi.addMeter(selectedPropId, {
-        utility: meterUtility,
-        meter_number: meterNumber.trim(),
-        tenant_name: tenantName.trim() || undefined,
+        unit_label: unitLabel.trim(),
+        electricity_provider: electricityProvider,
+        water_provider: "NWSDB",
+        target_slab_electricity: targetSlab,
       });
-      setMeterNumber("");
-      setTenantName("");
+      setUnitLabel("");
       if (orgId) await loadOrgData(orgId);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to add meter");
@@ -481,30 +484,30 @@ export default function B2BPortalPage() {
                   ))}
                 </select>
                 <select
-                  value={meterUtility}
-                  onChange={(e) =>
-                    setMeterUtility(e.target.value as "electricity" | "water")
-                  }
+                  value={electricityProvider}
+                  onChange={(e) => setElectricityProvider(e.target.value)}
                   className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 >
-                  <option value="electricity">Electricity</option>
-                  <option value="water">Water</option>
+                  <option value="CEB">CEB</option>
+                  <option value="LECO">LECO</option>
                 </select>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <input
                   type="text"
                   required
-                  value={meterNumber}
-                  onChange={(e) => setMeterNumber(e.target.value)}
-                  placeholder="Meter # (e.g. CEB-102)"
+                  value={unitLabel}
+                  onChange={(e) => setUnitLabel(e.target.value)}
+                  placeholder="Unit Label (e.g. Unit 1A)"
                   className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
                 <input
-                  type="text"
-                  value={tenantName}
-                  onChange={(e) => setTenantName(e.target.value)}
-                  placeholder="Tenant Name"
+                  type="number"
+                  min={30}
+                  step={30}
+                  value={targetSlab}
+                  onChange={(e) => setTargetSlab(Number(e.target.value) || 60)}
+                  placeholder="Target Slab (kWh)"
                   className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>
@@ -569,12 +572,18 @@ export default function B2BPortalPage() {
                         <td className="py-2.5">
                           <span
                             className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-                              s.units_consumed > 120
+                              s.units_consumed === 0
+                                ? "bg-slate-100 text-slate-600"
+                                : s.units_consumed > 120
                                 ? "bg-amber-100 text-amber-800"
                                 : "bg-emerald-100 text-emerald-800"
                             }`}
                           >
-                            {s.units_consumed > 120 ? "High Slab" : "Normal"}
+                            {s.units_consumed === 0
+                              ? "No readings yet"
+                              : s.units_consumed > 120
+                              ? "High Slab"
+                              : "Normal"}
                           </span>
                         </td>
                       </tr>
