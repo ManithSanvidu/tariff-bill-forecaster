@@ -58,6 +58,7 @@ class Household(Base):
     
     # Target slab warning threshold (e.g., 60, 90, 120 units)
     target_slab_electricity = Column(Integer, default=60)
+    billing_day = Column(Integer, default=1, nullable=False)
     property_id = Column(String(36), ForeignKey("properties.id"), nullable=True, index=True)
     unit_label = Column(String(100), nullable=True)  # e.g., "Apt 3B" for B2B sub-metering
     monthly_budget_lkr = Column(Float, nullable=True)

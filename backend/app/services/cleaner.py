@@ -49,15 +49,13 @@ class ReadingValidator:
         warnings: List[str] = []
         intervals: List[ValidatedInterval] = []
 
-        # Check for duplicate dates
-        seen_dates = set()
-        unique_readings = []
+        # Check for duplicate dates — keep the latest entry for each date
+        by_date: Dict[date, Dict[str, Any]] = {}
         for r in sorted_readings:
-            if r["date"] in seen_dates:
+            if r["date"] in by_date:
                 warnings.append(f"Duplicate reading found for date {r['date']}. Keeping latest entry.")
-                continue
-            seen_dates.add(r["date"])
-            unique_readings.append(r)
+            by_date[r["date"]] = r
+        unique_readings = list(by_date.values())
 
         for i in range(len(unique_readings) - 1):
             prev = unique_readings[i]
