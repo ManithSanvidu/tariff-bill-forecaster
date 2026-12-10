@@ -10,6 +10,8 @@ import {
   ArrowLeft,
   Gauge,
   RefreshCw,
+  Copy,
+  Check,
 } from "lucide-react";
 import {
   b2bApi,
@@ -22,6 +24,8 @@ import { useLanguage } from "../lib/useLanguage";
 export default function B2BPortalPage() {
   const { t } = useLanguage();
   const [orgId, setOrgId] = useState<string | null>(null);
+  const [activeUtility, setActiveUtility] = useState<"electricity" | "water">("electricity");
+  const [copiedId, setCopiedId] = useState(false);
   const [orgIdInput, setOrgIdInput] = useState("");
   const [orgSearch, setOrgSearch] = useState("");
   const [discoveredOrgs, setDiscoveredOrgs] = useState<B2BOrganization[]>([]);
@@ -51,13 +55,16 @@ export default function B2BPortalPage() {
     }
   }, []);
 
-  const loadOrgData = async (id: string) => {
+  const loadOrgData = async (
+    id: string,
+    utility: "electricity" | "water" = activeUtility
+  ) => {
     setLoading(true);
     setError(null);
     try {
       const [sumRes, stmtRes] = await Promise.all([
-        b2bApi.getSummary(id),
-        b2bApi.getTenantStatements(id),
+        b2bApi.getSummary(id, utility),
+        b2bApi.getTenantStatements(id, utility),
       ]);
       setSummary(sumRes);
       const stmts = stmtRes.statements || [];
@@ -87,7 +94,7 @@ export default function B2BPortalPage() {
 
   useEffect(() => {
     if (orgId) {
-      loadOrgData(orgId);
+      loadOrgData(orgId, activeUtility);
     } else {
       b2bApi
         .listOrganizations()
@@ -98,7 +105,7 @@ export default function B2BPortalPage() {
         });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [orgId]);
+  }, [orgId, activeUtility]);
 
   const handleSearchOrgs = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -220,7 +227,7 @@ export default function B2BPortalPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `tenant-statements-org-${orgId}.csv`;
+    a.download = `tenant-statements-${orgId}-${activeUtility}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -245,12 +252,50 @@ export default function B2BPortalPage() {
           </div>
         </div>
         {orgId && (
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-mono bg-slate-100 px-2.5 py-1 rounded text-slate-700">
-              Org #{orgId}
-            </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="mr-2">
+              <p className="text-sm font-bold text-slate-900">
+                {summary?.organization_name || "Organization"}
+              </p>
+              <div className="flex items-center gap-1.5 text-xs font-mono text-slate-500">
+                <span>{orgId}</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigator.clipboard?.writeText(orgId);
+                    setCopiedId(true);
+                    setTimeout(() => setCopiedId(false), 1500);
+                  }}
+                  title="Copy Organization ID"
+                  className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700"
+                >
+                  {copiedId ? (
+                    <Check className="w-3 h-3 text-emerald-600" />
+                  ) : (
+                    <Copy className="w-3 h-3" />
+                  )}
+                  <span>{copiedId ? "Copied" : "Copy ID"}</span>
+                </button>
+              </div>
+            </div>
+            <div className="inline-flex rounded-lg border border-slate-300 bg-slate-100 p-0.5">
+              {(["electricity", "water"] as const).map((u) => (
+                <button
+                  key={u}
+                  type="button"
+                  onClick={() => setActiveUtility(u)}
+                  className={`px-2.5 py-1 rounded-md text-xs font-medium capitalize transition ${
+                    activeUtility === u
+                      ? "bg-white text-slate-900 shadow-sm"
+                      : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  {u}
+                </button>
+              ))}
+            </div>
             <button
-              onClick={() => loadOrgData(orgId)}
+              onClick={() => loadOrgData(orgId, activeUtility)}
               disabled={loading}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-50"
             >

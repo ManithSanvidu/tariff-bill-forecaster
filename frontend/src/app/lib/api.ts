@@ -115,12 +115,17 @@ export const b2bApi = {
       body: JSON.stringify(payload),
     }),
 
-  getSummary: (orgId: string) =>
-    apiFetch<B2BOrganizationSummary>(`/b2b/organizations/${orgId}/summary`),
+  getSummary: (orgId: string, utilityType: "electricity" | "water" = "electricity") =>
+    apiFetch<B2BOrganizationSummary>(
+      `/b2b/organizations/${orgId}/summary?utility_type=${utilityType}`
+    ),
 
-  getTenantStatements: (orgId: string) =>
+  getTenantStatements: (
+    orgId: string,
+    utilityType: "electricity" | "water" = "electricity"
+  ) =>
     apiFetch<{ statements: TenantStatement[] }>(
-      `/b2b/organizations/${orgId}/tenant-statements`
+      `/b2b/organizations/${orgId}/tenant-statements?utility_type=${utilityType}`
     ),
 };
 
