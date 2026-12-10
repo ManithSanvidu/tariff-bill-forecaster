@@ -118,3 +118,16 @@ body {
   letter-spacing: -0.035em;
   color: var(--grid-ink);
 }
+
+@media print {
+  header,
+  nav,
+  button,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #0f172a !important;
+  }
+}
