@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import dynamic from "next/dynamic";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Zap,
@@ -20,6 +20,11 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+
+const HeroTariffScene = dynamic(
+  () => import("@/components/HeroTariffScene"),
+  { ssr: false }
+);
 import {
   FadeInUp,
   StaggerContainer,
@@ -148,27 +153,12 @@ export default function LandingPage() {
       <Navbar />
 
       <main>
-        {/* HERO SECTION - Matching Uploaded Reference Composition */}
+        {/* HERO SECTION */}
         <section className="relative overflow-hidden bg-[#F6F6F3] pt-6 pb-0">
-          {/* Background Hero Image blended seamlessly on the right */}
           <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="relative min-h-[540px] lg:min-h-[600px] flex items-center">
-              {/* Right-aligned blended architectural meter image */}
-              <div className="pointer-events-none absolute inset-y-0 right-0 w-full lg:w-[62%] overflow-hidden rounded-3xl lg:rounded-none">
-                <Image
-                  src="/images/hero-meters.png"
-                  alt="Sri Lankan modern home with digital electricity and water meters"
-                  fill
-                  priority
-                  className="object-cover object-right opacity-25 lg:opacity-100"
-                />
-                {/* Soft left-to-right gradient mask so text on left is 100% crisp */}
-                <div className="absolute inset-0 bg-gradient-to-r from-[#F6F6F3] via-[#F6F6F3]/85 to-transparent lg:via-[#F6F6F3]/40" />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#F6F6F3] via-transparent to-[#F6F6F3]/30" />
-              </div>
-
+            <div className="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 min-h-[540px] lg:min-h-[600px] py-10 lg:py-12">
               {/* Left Editorial Copy */}
-              <div className="relative z-10 max-w-xl py-12 lg:py-16">
+              <div className="relative z-10 lg:col-span-6 max-w-xl">
                 <FadeInUp delay={0.04}>
                   <div className="inline-flex items-center gap-2 rounded-full border border-[#E5E4DE] bg-white/95 px-4 py-1.5 text-xs font-medium text-[#151515] shadow-sm">
                     <span className="h-2 w-2 rounded-full bg-[#19B89A]" />
@@ -212,6 +202,11 @@ export default function LandingPage() {
                     </Link>
                   </div>
                 </FadeInUp>
+              </div>
+
+              {/* Right Three.js Scene */}
+              <div className="lg:col-span-6 w-full">
+                <HeroTariffScene />
               </div>
             </div>
           </div>
