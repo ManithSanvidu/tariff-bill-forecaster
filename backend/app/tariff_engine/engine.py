@@ -6,6 +6,7 @@ and minimum reduction needed to avoid crossing slab boundaries.
 
 from dataclasses import dataclass, field
 from datetime import date, datetime
+from decimal import Decimal, ROUND_HALF_UP
 import json
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -322,3 +323,45 @@ class TariffEngine:
         if projected_units <= slab_threshold:
             return 0.0
         return projected_units - slab_threshold
+
+    def compute_bill(
+        self,
+        units: float,
+        as_of_date: Optional[date] = None,
+        utility: str = "electricity",
+        provider: Optional[str] = "CEB",
+    ) -> Dict[str, Any]:
+        """
+        Deterministic Decimal-precision bill computation returning:
+        total, fixed_charge, energy_charge, current_slab, slab_breakdown.
+        """
+        bd = self.price(units=units, as_of_date=as_of_date, utility=utility, provider=provider)
+        q = Decimal("0.01")
+        total = Decimal(str(bd.total_bill)).quantize(q, rounding=ROUND_HALF_UP)
+        fixed = Decimal(str(bd.fixed_charge)).quantize(q, rounding=ROUND_HALF_UP)
+        energy = Decimal(str(bd.energy_charge)).quantize(q, rounding=ROUND_HALF_UP)
+
+        current_slab = "0"
+        if bd.blocks_breakdown:
+            last_b = bd.blocks_breakdown[-1]
+            current_slab = f"{last_b.from_unit}-{last_b.to_unit if last_b.to_unit is not None else '+'}"
+
+        slab_breakdown = [
+            {
+                "from_unit": b.from_unit,
+                "to_unit": b.to_unit,
+                "units": round(b.units_in_block, 2),
+                "rate": str(Decimal(str(b.rate_per_unit)).quantize(q, rounding=ROUND_HALF_UP)),
+                "cost": str(Decimal(str(b.cost)).quantize(q, rounding=ROUND_HALF_UP)),
+            }
+            for b in bd.blocks_breakdown
+        ]
+
+        return {
+            "total": float(total),
+            "total_decimal": total,
+            "fixed_charge": float(fixed),
+            "energy_charge": float(energy),
+            "current_slab": current_slab,
+            "slab_breakdown": slab_breakdown,
+        }

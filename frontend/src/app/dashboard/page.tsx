@@ -317,6 +317,12 @@ export default function Home() {
     e.preventDefault();
     if (!readingInput) return;
 
+    const todayStr = new Date().toISOString().split("T")[0];
+    if (readingDate > todayStr) {
+      alert("Reading date cannot be in the future.");
+      return;
+    }
+
     if (isOcrMode && !userConfirmedOcr) {
       alert("Please check and confirm the extracted meter reading before saving.");
       return;
@@ -337,14 +343,14 @@ export default function Home() {
       });
 
       if (res.ok) {
+        await fetchData();
         setAddSuccessMessage(t.readingSavedSuccess);
         setTimeout(() => {
           setAddSuccessMessage(null);
           setIsAddModalOpen(false);
           setReadingInput("");
           setIsOcrMode(false);
-          fetchData();
-        }, 1200);
+        }, 900);
       }
     } catch (err) {
       console.error("Failed to save reading:", err);
@@ -684,7 +690,6 @@ export default function Home() {
                           : `Rs. ${projection?.projection.bill_likely_lkr.toLocaleString() ?? "0"}`}
                       </strong>
                     </span>
-                    <span className="text-[10px] text-emerald-800 font-bold uppercase tracking-wider bg-white border border-emerald-200 px-2 py-0.5 rounded-md">{t.deterministicBadge}</span>
                   </div>
                 </div>
 
@@ -699,7 +704,7 @@ export default function Home() {
                       {projection?.days_elapsed ?? 0}
                     </span>
                     <span className="text-xs font-semibold text-[#5C6660] font-mono tabular-nums">
-                      / 30 {t.days} ({projection?.remaining_days ?? 30} {t.daysLeft})
+                      of 30 {t.days} ({Math.round(((projection?.days_elapsed ?? 0) / 30) * 100)}%) · {projection?.remaining_days ?? 30} {t.daysLeft}
                     </span>
                   </div>
                   <div className="mt-3 text-xs text-[#5C6660] bg-[#FAF9F5] border border-[#E5E4DE] p-2.5 rounded-xl">
@@ -1125,6 +1130,7 @@ export default function Home() {
                     <input
                       type="date"
                       required
+                      max={new Date().toISOString().split("T")[0]}
                       value={readingDate}
                       onChange={(e) => setReadingDate(e.target.value)}
                       className="w-full px-3.5 py-2.5 border border-black/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-black bg-white"
