@@ -128,3 +128,26 @@ def test_reading_validator_catches_meter_resets():
     assert intervals[1].units_consumed == 0.0
     assert len(warnings) > 0
 
+
+def test_more_readings_tighten_forecast_range(forecaster):
+    """Adding more meter readings in the cycle must narrow the low-high forecast range."""
+    res_sparse = forecaster.predict_units(
+        days_elapsed=15,
+        units_so_far=45.0,
+        remaining_days=15,
+        remaining_forecast_cdd=10.0,
+        readings_count=1,
+    )
+    res_dense = forecaster.predict_units(
+        days_elapsed=15,
+        units_so_far=45.0,
+        remaining_days=15,
+        remaining_forecast_cdd=10.0,
+        readings_count=6,
+    )
+    spread_sparse = res_sparse["projected_units_high"] - res_sparse["projected_units_low"]
+    spread_dense = res_dense["projected_units_high"] - res_dense["projected_units_low"]
+
+    assert spread_dense < spread_sparse
+    assert res_dense["projected_units_low"] <= res_dense["projected_units_likely"] <= res_dense["projected_units_high"]
+
