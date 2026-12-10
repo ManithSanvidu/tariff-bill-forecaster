@@ -64,7 +64,13 @@ export default function SimulatorPage() {
   const [ledSwapPct, setLedSwapPct] = useState(20);
 
   useEffect(() => {
-    fetchDisaggregation(1).then(setData);
+    const hid =
+      typeof window !== "undefined" ? localStorage.getItem("household_id") : null;
+    if (hid && hid.trim().length > 0) {
+      fetchDisaggregation(hid.trim()).then(setData);
+    } else {
+      fetchDisaggregation("preview").then(setData);
+    }
   }, []);
 
   const baselineKwh = data?.total_kwh ?? 165;
@@ -118,7 +124,7 @@ export default function SimulatorPage() {
         {data?.is_fallback && (
           <span className="inline-flex items-center gap-1 text-xs bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-full">
             <AlertCircle className="w-3.5 h-3.5" />
-            Preview Mode (Awaiting ML Disaggregation API)
+            {t.simPreviewBadge}
           </span>
         )}
       </header>
@@ -126,14 +132,14 @@ export default function SimulatorPage() {
       {/* Summary KPIs */}
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="p-4 rounded-xl border border-slate-200 bg-white">
-          <p className="text-xs text-slate-500">Projected Monthly Usage</p>
+          <p className="text-xs text-slate-500">{t.simProjectedUsage}</p>
           <p className="text-2xl font-bold tabular-nums text-slate-900">
             {simulation.simulatedKwh} kWh
           </p>
           <p className="text-xs text-slate-500 mt-1">{simulation.simSlab}</p>
         </div>
         <div className="p-4 rounded-xl border border-slate-200 bg-white">
-          <p className="text-xs text-slate-500">Projected Bill</p>
+          <p className="text-xs text-slate-500">{t.simProjectedBill}</p>
           <p className="text-2xl font-bold tabular-nums text-teal-700">
             LKR {simulation.simBill.toLocaleString()}
           </p>
@@ -144,7 +150,7 @@ export default function SimulatorPage() {
         <div className="p-4 rounded-xl border border-emerald-200 bg-emerald-50">
           <p className="text-xs text-emerald-700 font-medium flex items-center gap-1">
             <TrendingDown className="w-3.5 h-3.5" />
-            Estimated Monthly Savings
+            {t.simEstSavings}
           </p>
           <p className="text-2xl font-bold tabular-nums text-emerald-800">
             LKR {simulation.savingsLkr.toLocaleString()}
@@ -160,7 +166,7 @@ export default function SimulatorPage() {
         <section className="p-5 rounded-xl border border-slate-200 bg-white space-y-5">
           <h2 className="font-semibold text-slate-900 flex items-center gap-2">
             <Zap className="w-4 h-4 text-teal-700" />
-            Adjust Daily Appliance Habits
+            {t.simAdjustHabits}
           </h2>
 
           <div>
@@ -217,7 +223,7 @@ export default function SimulatorPage() {
         {/* Chart */}
         <section className="p-5 rounded-xl border border-slate-200 bg-white">
           <h2 className="font-semibold text-slate-900 mb-4">
-            Current vs. Simulated Bill (LKR)
+            {t.simChartTitle}
           </h2>
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">

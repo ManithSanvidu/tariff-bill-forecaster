@@ -325,7 +325,7 @@ export default function B2BPortalPage() {
             onSubmit={handleCreateOrg}
             className="p-5 rounded-xl border border-slate-200 bg-white shadow-sm space-y-4"
           >
-            <h2 className="font-semibold text-slate-900">Create Organization</h2>
+            <h2 className="font-semibold text-slate-900">{t.b2bCreateOrg}</h2>
             <div>
               <label className="block text-xs font-medium text-slate-600 mb-1">
                 Organization Name
@@ -367,7 +367,7 @@ export default function B2BPortalPage() {
             onSubmit={handleLoadById}
             className="p-5 rounded-xl border border-slate-200 bg-white shadow-sm space-y-4"
           >
-            <h2 className="font-semibold text-slate-900">Load Existing Organization</h2>
+            <h2 className="font-semibold text-slate-900">{t.b2bLoadOrg}</h2>
             <div>
               <label className="block text-xs font-medium text-slate-600 mb-1">
                 Organization ID
@@ -390,7 +390,7 @@ export default function B2BPortalPage() {
           </form>
 
           <div className="md:col-span-2 p-5 rounded-xl border border-slate-200 bg-white shadow-sm space-y-4">
-            <h2 className="font-semibold text-slate-900">Find Your Organizations</h2>
+            <h2 className="font-semibold text-slate-900">{t.b2bFindOrgs}</h2>
             <form onSubmit={handleSearchOrgs} className="flex gap-2">
               <input
                 type="text"
@@ -404,7 +404,7 @@ export default function B2BPortalPage() {
                 disabled={loading}
                 className="px-4 py-2 rounded-lg bg-teal-700 text-white text-sm font-medium hover:bg-teal-800"
               >
-                Search
+                {t.b2bSearchBtn}
               </button>
             </form>
             {discoveredOrgs.length === 0 ? (
@@ -483,7 +483,7 @@ export default function B2BPortalPage() {
               onSubmit={handleAddProperty}
               className="p-5 rounded-xl border border-slate-200 bg-white space-y-3"
             >
-              <h2 className="font-semibold text-slate-900 text-sm">Add Property</h2>
+              <h2 className="font-semibold text-slate-900 text-sm">{t.b2bAddProperty}</h2>
               <input
                 type="text"
                 required
@@ -513,7 +513,7 @@ export default function B2BPortalPage() {
               onSubmit={handleAddMeter}
               className="p-5 rounded-xl border border-slate-200 bg-white space-y-3"
             >
-              <h2 className="font-semibold text-slate-900 text-sm">Add Sub-Meter</h2>
+              <h2 className="font-semibold text-slate-900 text-sm">{t.b2bAddMeter}</h2>
               <div className="grid grid-cols-2 gap-2">
                 <select
                   value={selectedPropId}
@@ -570,14 +570,14 @@ export default function B2BPortalPage() {
           {/* Tenant Statements */}
           <section className="p-5 rounded-xl border border-slate-200 bg-white space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-semibold text-slate-900">Tenant Utility Statements</h2>
+              <h2 className="font-semibold text-slate-900">{t.b2bStatements}</h2>
               <button
                 onClick={handleExportCsv}
                 disabled={statements.length === 0}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-medium hover:bg-slate-50 disabled:opacity-50"
               >
                 <Download className="w-3.5 h-3.5" />
-                Export CSV
+                {t.b2bExportCsv}
               </button>
             </div>
             <div className="overflow-x-auto">
@@ -596,7 +596,7 @@ export default function B2BPortalPage() {
                   {statements.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="py-6 text-center text-slate-500 text-xs">
-                        No tenant statements yet. Add a property and meter above.
+                        {t.b2bNoStatements}
                       </td>
                     </tr>
                   ) : (

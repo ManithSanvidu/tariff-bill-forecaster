@@ -141,7 +141,7 @@ export interface ApplianceShare {
 }
 
 export interface DisaggregationResponse {
-  household_id: number;
+  household_id: string;
   total_kwh: number;
   appliances: ApplianceShare[];
   is_fallback?: boolean;
@@ -156,7 +156,7 @@ export interface SolarSchemeResult {
 }
 
 export interface SolarROIResponse {
-  household_id: number;
+  household_id: string;
   system_kwp: number;
   install_cost_lkr: number;
   monthly_generation_kwh: number;
@@ -171,7 +171,7 @@ export interface SolarROIResponse {
 }
 
 export async function fetchDisaggregation(
-  householdId: number
+  householdId: string
 ): Promise<DisaggregationResponse> {
   try {
     return await apiFetch<DisaggregationResponse>(
@@ -194,7 +194,7 @@ export async function fetchDisaggregation(
 }
 
 export async function fetchSolarROI(
-  householdId: number,
+  householdId: string,
   monthlyKwh: number,
   systemKwp: number,
   installCostLkr: number,

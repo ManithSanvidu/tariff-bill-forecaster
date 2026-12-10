@@ -26,7 +26,10 @@ export default function SolarROIPage() {
   const [roi, setRoi] = useState<SolarROIResponse | null>(null);
 
   useEffect(() => {
-    fetchSolarROI(1, monthlyKwh, systemKwp, installCostLkr, horizonYears).then(setRoi);
+    const hid =
+      typeof window !== "undefined" ? localStorage.getItem("household_id") : null;
+    const targetId = hid && hid.trim().length > 0 ? hid.trim() : "preview";
+    fetchSolarROI(targetId, monthlyKwh, systemKwp, installCostLkr, horizonYears).then(setRoi);
   }, [monthlyKwh, systemKwp, installCostLkr, horizonYears]);
 
   return (
@@ -51,7 +54,7 @@ export default function SolarROIPage() {
         {roi?.is_fallback && (
           <span className="inline-flex items-center gap-1 text-xs bg-amber-50 text-amber-800 border border-amber-200 px-2.5 py-1 rounded-full">
             <AlertCircle className="w-3.5 h-3.5" />
-            Preview Mode (Awaiting Solar ROI API)
+            {t.solarPreviewBadge}
           </span>
         )}
       </header>
@@ -60,7 +63,7 @@ export default function SolarROIPage() {
       <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-5 rounded-xl border border-slate-200 bg-white">
         <div>
           <label className="block text-xs font-medium text-slate-600 mb-1">
-            Monthly Usage (kWh)
+            {t.solarMonthlyUsage}
           </label>
           <input
             type="number"
@@ -73,7 +76,7 @@ export default function SolarROIPage() {
         </div>
         <div>
           <label className="block text-xs font-medium text-slate-600 mb-1">
-            System Size (kWp)
+            {t.solarSystemSize}
           </label>
           <input
             type="number"
@@ -87,7 +90,7 @@ export default function SolarROIPage() {
         </div>
         <div>
           <label className="block text-xs font-medium text-slate-600 mb-1">
-            Installation Cost (LKR)
+            {t.solarInstallCost}
           </label>
           <input
             type="number"
@@ -127,7 +130,7 @@ export default function SolarROIPage() {
         <section className="p-5 rounded-xl border border-slate-200 bg-white space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-semibold text-slate-900">
-              {horizonYears}-Year Cumulative Cash Flow (LKR)
+              {horizonYears}-Year {t.solarCashFlowTitle}
             </h2>
             <div className="flex items-center gap-1.5">
               {([5, 10, 15, 20, 25] as const).map((yr) => (
