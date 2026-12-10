@@ -43,6 +43,7 @@ from app.api.iot import router as iot_router
 from app.api.notifications import router as notifications_router
 from app.api.billing import router as billing_router
 from app.api.admin_tariffs import router as admin_tariffs_router
+from app.api.ocr import router as ocr_router
 
 app = FastAPI(
     title="Tiered Utility Tariff Arbitrage & Disaggregation Predictor API",
@@ -56,6 +57,7 @@ app.include_router(iot_router)
 app.include_router(notifications_router)
 app.include_router(billing_router)
 app.include_router(admin_tariffs_router)
+app.include_router(ocr_router)
 
 # Global exception handler so that serverless errors return detailed JSON instead of crashing
 @app.exception_handler(Exception)
