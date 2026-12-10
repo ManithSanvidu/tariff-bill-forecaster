@@ -387,7 +387,7 @@ export default function HowItWorksPage() {
                 </div>
 
                 {/* Calculation Output Box */}
-                <div className="apple-sub-card p-5 flex flex-col justify-between bg-black text-white">
+                <div className="rounded-2xl border border-slate-800 p-5 flex flex-col justify-between bg-slate-900 text-white shadow-sm">
                   <div>
                     <span className="text-[11px] font-bold text-amber-300 uppercase tracking-wider block mb-1">
                       Calculated Run-Rate Analysis

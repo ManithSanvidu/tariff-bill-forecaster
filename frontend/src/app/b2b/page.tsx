@@ -13,20 +13,24 @@ import {
 } from "lucide-react";
 import {
   b2bApi,
+  B2BOrganization,
   B2BOrganizationSummary,
   TenantStatement,
 } from "../lib/api";
 import { useLanguage } from "../lib/useLanguage";
 
 export default function B2BPortalPage() {
-  useLanguage();
-  const [orgId, setOrgId] = useState<number | null>(null);
+  const { t } = useLanguage();
+  const [orgId, setOrgId] = useState<string | null>(null);
   const [orgIdInput, setOrgIdInput] = useState("");
+  const [orgSearch, setOrgSearch] = useState("");
+  const [discoveredOrgs, setDiscoveredOrgs] = useState<B2BOrganization[]>([]);
   const [orgName, setOrgName] = useState("");
   const [orgType, setOrgType] = useState("landlord");
 
   const [summary, setSummary] = useState<B2BOrganizationSummary | null>(null);
   const [statements, setStatements] = useState<TenantStatement[]>([]);
+  const [knownProperties, setKnownProperties] = useState<Array<{ id: string; name: string }>>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -35,22 +39,19 @@ export default function B2BPortalPage() {
   const [propAddress, setPropAddress] = useState("");
 
   // Add Meter form
-  const [selectedPropId, setSelectedPropId] = useState<number | "">("");
+  const [selectedPropId, setSelectedPropId] = useState<string>("");
   const [meterUtility, setMeterUtility] = useState<"electricity" | "water">("electricity");
   const [meterNumber, setMeterNumber] = useState("");
   const [tenantName, setTenantName] = useState("");
 
   useEffect(() => {
     const saved = localStorage.getItem("tariffiq_b2b_org_id");
-    if (saved) {
-      const parsed = Number(saved);
-      if (!Number.isNaN(parsed) && parsed > 0) {
-        setOrgId(parsed);
-      }
+    if (saved && saved.trim().length > 0) {
+      setOrgId(saved.trim());
     }
   }, []);
 
-  const loadOrgData = async (id: number) => {
+  const loadOrgData = async (id: string) => {
     setLoading(true);
     setError(null);
     try {
@@ -59,9 +60,23 @@ export default function B2BPortalPage() {
         b2bApi.getTenantStatements(id),
       ]);
       setSummary(sumRes);
-      setStatements(stmtRes.statements || []);
-      if (sumRes.properties.length > 0 && selectedPropId === "") {
-        setSelectedPropId(sumRes.properties[0].property_id);
+      const stmts = stmtRes.statements || [];
+      setStatements(stmts);
+      const fromSummary = (sumRes.properties || []).map((p) => ({
+        id: p.id,
+        name: p.name,
+      }));
+      const fromStmts = stmts.map((s) => ({
+        id: s.property_id,
+        name: s.property_name,
+      }));
+      const merged = new Map<string, { id: string; name: string }>();
+      fromSummary.forEach((p) => merged.set(p.id, p));
+      fromStmts.forEach((p) => merged.set(p.id, p));
+      const nextProps = Array.from(merged.values());
+      setKnownProperties(nextProps);
+      if (nextProps.length > 0 && selectedPropId === "") {
+        setSelectedPropId(nextProps[0].id);
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load organization");
@@ -73,9 +88,28 @@ export default function B2BPortalPage() {
   useEffect(() => {
     if (orgId) {
       loadOrgData(orgId);
+    } else {
+      b2bApi
+        .listOrganizations()
+        .then((res) => setDiscoveredOrgs(res.organizations || []))
+        .catch(() => setDiscoveredOrgs([]));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [orgId]);
+
+  const handleSearchOrgs = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await b2bApi.listOrganizations(orgSearch);
+      setDiscoveredOrgs(res.organizations || []);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to search organizations");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleCreateOrg = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,10 +130,10 @@ export default function B2BPortalPage() {
 
   const handleLoadById = (e: React.FormEvent) => {
     e.preventDefault();
-    const parsed = Number(orgIdInput);
-    if (!Number.isNaN(parsed) && parsed > 0) {
-      localStorage.setItem("tariffiq_b2b_org_id", String(parsed));
-      setOrgId(parsed);
+    const trimmed = orgIdInput.trim();
+    if (trimmed.length > 0) {
+      localStorage.setItem("tariffiq_b2b_org_id", trimmed);
+      setOrgId(trimmed);
       setOrgIdInput("");
     }
   };
@@ -110,7 +144,9 @@ export default function B2BPortalPage() {
     setLoading(true);
     setError(null);
     try {
-      await b2bApi.addProperty(orgId, propName.trim(), propAddress.trim());
+      const createdProp = await b2bApi.addProperty(orgId, propName.trim(), propAddress.trim());
+      setKnownProperties((prev) => [...prev, { id: createdProp.id, name: createdProp.name }]);
+      setSelectedPropId(createdProp.id);
       setPropName("");
       setPropAddress("");
       await loadOrgData(orgId);
@@ -127,7 +163,7 @@ export default function B2BPortalPage() {
     setLoading(true);
     setError(null);
     try {
-      await b2bApi.addMeter(Number(selectedPropId), {
+      await b2bApi.addMeter(selectedPropId, {
         utility: meterUtility,
         meter_number: meterNumber.trim(),
         tenant_name: tenantName.trim() || undefined,
@@ -140,6 +176,16 @@ export default function B2BPortalPage() {
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleSwitchOrg = () => {
+    localStorage.removeItem("tariffiq_b2b_org_id");
+    setOrgId(null);
+    setSummary(null);
+    setStatements([]);
+    setKnownProperties([]);
+    setSelectedPropId("");
+    setError(null);
   };
 
   const handleExportCsv = () => {
@@ -156,13 +202,13 @@ export default function B2BPortalPage() {
     ];
     const rows = statements.map((s) => [
       s.property_name,
-      s.tenant_name,
-      s.utility,
-      s.consumption,
-      s.unit,
-      s.estimated_bill_lkr,
-      s.slab_label,
-      s.high_slab ? "YES" : "NO",
+      s.unit_label,
+      s.utility_type,
+      s.units_consumed,
+      s.utility_type === "water" ? "m3" : "kWh",
+      s.total_bill_lkr,
+      s.tariff_version_id || "—",
+      s.units_consumed > 120 ? "YES" : "NO",
     ]);
     const csv = [headers, ...rows]
       .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
@@ -185,13 +231,13 @@ export default function B2BPortalPage() {
             className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
           >
             <ArrowLeft className="w-4 h-4" />
-            Dashboard
+            {t.backToDashboard}
           </Link>
           <span className="text-slate-300">|</span>
           <div className="flex items-center gap-2">
             <Building2 className="w-5 h-5 text-teal-700" />
             <h1 className="text-xl font-bold text-slate-900">
-              B2B Multi-Property & Tenant Portal
+              {t.b2bPortalTitle}
             </h1>
           </div>
         </div>
@@ -207,6 +253,13 @@ export default function B2BPortalPage() {
             >
               <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
               Refresh
+            </button>
+            <button
+              type="button"
+              onClick={handleSwitchOrg}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50"
+            >
+              {t.switchOrg}
             </button>
           </div>
         )}
@@ -272,13 +325,12 @@ export default function B2BPortalPage() {
                 Organization ID
               </label>
               <input
-                type="number"
-                min={1}
+                type="text"
                 required
                 value={orgIdInput}
                 onChange={(e) => setOrgIdInput(e.target.value)}
-                placeholder="e.g. 1"
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                placeholder="e.g. d22def28-e066-42d6-..."
+                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-mono"
               />
             </div>
             <button
@@ -288,6 +340,57 @@ export default function B2BPortalPage() {
               Load Organization
             </button>
           </form>
+
+          <div className="md:col-span-2 p-5 rounded-xl border border-slate-200 bg-white shadow-sm space-y-4">
+            <h2 className="font-semibold text-slate-900">Find Your Organizations</h2>
+            <form onSubmit={handleSearchOrgs} className="flex gap-2">
+              <input
+                type="text"
+                value={orgSearch}
+                onChange={(e) => setOrgSearch(e.target.value)}
+                placeholder="Search by organization name..."
+                className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm"
+              />
+              <button
+                type="submit"
+                disabled={loading}
+                className="px-4 py-2 rounded-lg bg-teal-700 text-white text-sm font-medium hover:bg-teal-800"
+              >
+                Search
+              </button>
+            </form>
+            {discoveredOrgs.length === 0 ? (
+              <p className="text-xs text-slate-500">
+                No matching organizations found for your account.
+              </p>
+            ) : (
+              <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg">
+                {discoveredOrgs.map((org) => (
+                  <div
+                    key={org.id}
+                    className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm"
+                  >
+                    <div>
+                      <p className="font-medium text-slate-900">{org.name}</p>
+                      <p className="text-xs text-slate-500 font-mono">
+                        {org.id} · {org.plan_tier || org.org_type || "b2b"}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        localStorage.setItem("tariffiq_b2b_org_id", org.id);
+                        setOrgId(org.id);
+                      }}
+                      className="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800"
+                    >
+                      Load
+                    </button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       ) : (
         <>
@@ -297,26 +400,30 @@ export default function B2BPortalPage() {
               <div className="p-4 rounded-xl border border-slate-200 bg-white">
                 <p className="text-xs text-slate-500">Properties</p>
                 <p className="text-2xl font-bold tabular-nums text-slate-900">
-                  {summary.total_properties}
+                  {typeof summary.property_count === "number" ? summary.property_count : "—"}
                 </p>
               </div>
               <div className="p-4 rounded-xl border border-slate-200 bg-white">
                 <p className="text-xs text-slate-500">Active Meters</p>
                 <p className="text-2xl font-bold tabular-nums text-slate-900">
-                  {summary.total_meters}
+                  {typeof summary.meter_count === "number" ? summary.meter_count : "—"}
                 </p>
               </div>
               <div className="p-4 rounded-xl border border-slate-200 bg-white">
                 <p className="text-xs text-slate-500">Aggregate Bill (LKR)</p>
                 <p className="text-2xl font-bold tabular-nums text-teal-700">
-                  {summary.total_estimated_bill_lkr.toLocaleString()}
+                  {typeof summary.total_bill_lkr === "number"
+                    ? summary.total_bill_lkr.toLocaleString()
+                    : "—"}
                 </p>
               </div>
               <div className="p-4 rounded-xl border border-slate-200 bg-white">
-                <p className="text-xs text-slate-500">High-Slab Alerts</p>
+                <p className="text-xs text-slate-500">Total Units</p>
                 <p className="text-2xl font-bold tabular-nums text-amber-600 flex items-center gap-1.5">
                   <AlertTriangle className="w-5 h-5" />
-                  {summary.high_slab_alerts}
+                  {typeof summary.total_units === "number"
+                    ? summary.total_units.toLocaleString()
+                    : "—"}
                 </p>
               </div>
             </section>
@@ -362,14 +469,14 @@ export default function B2BPortalPage() {
               <div className="grid grid-cols-2 gap-2">
                 <select
                   value={selectedPropId}
-                  onChange={(e) => setSelectedPropId(Number(e.target.value))}
+                  onChange={(e) => setSelectedPropId(e.target.value)}
                   required
                   className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
                 >
                   <option value="">Select Property</option>
-                  {summary?.properties.map((p) => (
-                    <option key={p.property_id} value={p.property_id}>
-                      {p.property_name}
+                  {knownProperties.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {p.name}
                     </option>
                   ))}
                 </select>
@@ -446,25 +553,28 @@ export default function B2BPortalPage() {
                     </tr>
                   ) : (
                     statements.map((s) => (
-                      <tr key={s.meter_id}>
+                      <tr key={s.household_id}>
                         <td className="py-2.5 pr-4 font-medium">{s.property_name}</td>
-                        <td className="py-2.5 pr-4">{s.tenant_name || "—"}</td>
-                        <td className="py-2.5 pr-4 capitalize">{s.utility}</td>
+                        <td className="py-2.5 pr-4">{s.unit_label || "—"}</td>
+                        <td className="py-2.5 pr-4 capitalize">{s.utility_type}</td>
                         <td className="py-2.5 pr-4 text-right tabular-nums">
-                          {s.consumption} {s.unit}
+                          {typeof s.units_consumed === "number" ? s.units_consumed : "—"}{" "}
+                          {s.utility_type === "water" ? "m³" : "kWh"}
                         </td>
                         <td className="py-2.5 pr-4 text-right tabular-nums font-semibold">
-                          {s.estimated_bill_lkr.toLocaleString()}
+                          {typeof s.total_bill_lkr === "number"
+                            ? s.total_bill_lkr.toLocaleString()
+                            : "—"}
                         </td>
                         <td className="py-2.5">
                           <span
                             className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${
-                              s.high_slab
+                              s.units_consumed > 120
                                 ? "bg-amber-100 text-amber-800"
                                 : "bg-emerald-100 text-emerald-800"
                             }`}
                           >
-                            {s.slab_label}
+                            {s.units_consumed > 120 ? "High Slab" : "Normal"}
                           </span>
                         </td>
                       </tr>

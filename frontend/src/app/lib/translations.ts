@@ -94,6 +94,13 @@ export interface Translations {
   likelyBill: string;
   deterministicBadge: string;
   noUsageYet: string;
+  backToDashboard: string;
+  b2bPortalTitle: string;
+  simulatorTitle: string;
+  solarTitle: string;
+  greenScoreTitle: string;
+  exportMonthlyPdf: string;
+  switchOrg: string;
 }
 
 export const translations: Record<Language, Translations> = {
@@ -189,7 +196,14 @@ export const translations: Record<Language, Translations> = {
     awaitingData: "Awaiting Data",
     likelyBill: "Likely Bill",
     deterministicBadge: "Deterministic",
-    noUsageYet: "No usage yet"
+    noUsageYet: "No usage yet",
+    backToDashboard: "Dashboard",
+    b2bPortalTitle: "B2B Multi-Property & Tenant Portal",
+    simulatorTitle: 'Interactive "What-If" Appliance Simulator',
+    solarTitle: "Solar ROI & Payback Dashboard",
+    greenScoreTitle: "Neighborhood Green Score",
+    exportMonthlyPdf: "Export Monthly PDF",
+    switchOrg: "Switch Org"
   },
   si: {
     appName: "TariffArbitrage.lk",
@@ -283,7 +297,14 @@ export const translations: Record<Language, Translations> = {
     awaitingData: "දත්ත බලාපොරොත්තුවෙන්",
     likelyBill: "අපේක්ෂිත බිල",
     deterministicBadge: "නිශ්චිත ගණනය",
-    noUsageYet: "තවම භාවිතයක් නැත"
+    noUsageYet: "තවම භාවිතයක් නැත",
+    backToDashboard: "පුවරුව",
+    b2bPortalTitle: "B2B බහු-දේපළ සහ කුලී නිවැසි ද්වාරය",
+    simulatorTitle: '"What-If" උපකරණ අනුකරණය',
+    solarTitle: "සූර්ය බලශක්ති ROI පුවරුව",
+    greenScoreTitle: "අසල්වැසි හරිත ලකුණු",
+    exportMonthlyPdf: "මාසික PDF බාගන්න",
+    switchOrg: "ආයතනය මාරු කරන්න"
   },
   ta: {
     appName: "TariffArbitrage.lk",
@@ -377,6 +398,13 @@ export const translations: Record<Language, Translations> = {
     awaitingData: "தரவுக்காக காத்திருக்கிறது",
     likelyBill: "எதிர்பார்க்கப்படும் பில்",
     deterministicBadge: "துல்லிய கணக்கீடு",
-    noUsageYet: "இன்னும் பயன்பாடு இல்லை"
+    noUsageYet: "இன்னும் பயன்பாடு இல்லை",
+    backToDashboard: "முகப்பு",
+    b2bPortalTitle: "B2B பல-சொத்து மற்றும் குத்தகைதாரர் தளம்",
+    simulatorTitle: '"What-If" சாதன உருவகப்படுத்தி',
+    solarTitle: "சூரிய சக்தி ROI பலகை",
+    greenScoreTitle: "அண்டை பசுமை மதிப்பெண்",
+    exportMonthlyPdf: "மாதாந்திர PDF பதிவிறக்கு",
+    switchOrg: "நிறுவனத்தை மாற்று"
   }
 };

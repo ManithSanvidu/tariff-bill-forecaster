@@ -352,7 +352,7 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen p-4 sm:p-8 flex items-center justify-center font-sans hero-scenic-backdrop">
+    <main className="min-h-screen p-4 sm:p-8 flex flex-col items-center justify-center font-sans hero-scenic-backdrop">
       {/* Outer Ledger Frame */}
       <div className="w-full max-w-5xl apple-dock-card overflow-hidden relative">
 
@@ -1159,10 +1159,10 @@ export default function Home() {
         <div className="p-5 rounded-2xl border border-black/10 bg-white/80 backdrop-blur-sm space-y-3">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-bold text-gray-900">
-              Neighborhood Green Score
+              {t.greenScoreTitle}
             </h3>
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-              Top 18% · Colombo
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+              Preview · Illustrative (Colombo)
             </span>
           </div>
           <p className="text-xs text-gray-600">
@@ -1209,7 +1209,7 @@ export default function Home() {
               onClick={() => window.print()}
               className="px-3 py-1.5 rounded-full border border-black/15 text-xs font-semibold text-gray-800 hover:bg-black/5"
             >
-              Export Monthly PDF
+              {t.exportMonthlyPdf}
             </button>
           </div>
         </div>

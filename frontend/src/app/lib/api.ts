@@ -3,7 +3,7 @@ export const API_BASE_URL =
 
 function getAuthHeaders(): HeadersInit {
   if (typeof window === "undefined") return {};
-  const token = localStorage.getItem("token");
+  const token = localStorage.getItem("user_token");
   return token ? { Authorization: `Bearer ${token}` } : {};
 }
 
@@ -31,71 +31,78 @@ export async function apiFetch<T>(
 // ---------------------------------------------------------------------------
 
 export interface B2BOrganization {
-  id: number;
+  id: string;
   name: string;
-  org_type: string;
+  org_type?: string;
+  owner_user_id?: string;
+  plan_tier?: string;
   created_at?: string;
 }
 
 export interface B2BProperty {
-  id: number;
-  organization_id: number;
+  id: string;
+  organization_id: string;
   name: string;
   address?: string;
 }
 
 export interface B2BMeter {
-  id: number;
-  property_id: number;
+  id: string;
+  property_id: string;
   utility: "electricity" | "water";
   meter_number: string;
   tenant_name?: string;
 }
 
 export interface B2BOrganizationSummary {
-  organization_id: number;
+  organization_id: string;
   organization_name: string;
-  total_properties: number;
-  total_meters: number;
-  total_consumption_kwh: number;
-  total_estimated_bill_lkr: number;
-  high_slab_alerts: number;
-  properties: Array<{
-    property_id: number;
-    property_name: string;
-    meter_count: number;
-    consumption_kwh: number;
-    estimated_bill_lkr: number;
+  utility_type?: string;
+  property_count: number;
+  meter_count: number;
+  total_units: number;
+  total_bill_lkr: number;
+  properties?: Array<{
+    id: string;
+    name: string;
+    address?: string;
   }>;
+  meters: TenantStatement[];
 }
 
 export interface TenantStatement {
-  meter_id: number;
+  property_id: string;
   property_name: string;
-  tenant_name: string;
-  utility: string;
-  consumption: number;
-  unit: string;
-  estimated_bill_lkr: number;
-  slab_label: string;
-  high_slab: boolean;
+  household_id: string;
+  unit_label: string;
+  utility_type: string;
+  period_start?: string;
+  period_end?: string;
+  units_consumed: number;
+  total_bill_lkr: number;
+  tariff_version_id?: string;
 }
 
 export const b2bApi = {
+  listOrganizations: (q?: string) =>
+    apiFetch<{ organizations: B2BOrganization[] }>(
+      `/b2b/organizations${q && q.trim() ? `?q=${encodeURIComponent(q.trim())}` : ""}`
+    ),
+
   createOrganization: (name: string, org_type = "landlord") =>
     apiFetch<B2BOrganization>("/b2b/organizations", {
       method: "POST",
       body: JSON.stringify({ name, org_type }),
     }),
 
-  addProperty: (orgId: number, name: string, address = "") =>
+  addProperty: (orgId: string, name: string, address = "") =>
     apiFetch<B2BProperty>(`/b2b/organizations/${orgId}/properties`, {
       method: "POST",
       body: JSON.stringify({ name, address }),
     }),
 
   addMeter: (
-    propertyId: number,
+    propertyId: string,
     payload: { utility: "electricity" | "water"; meter_number: string; tenant_name?: string }
   ) =>
     apiFetch<B2BMeter>(`/b2b/properties/${propertyId}/meters`, {
@@ -103,10 +110,10 @@ export const b2bApi = {
       body: JSON.stringify(payload),
     }),
 
-  getSummary: (orgId: number) =>
+  getSummary: (orgId: string) =>
     apiFetch<B2BOrganizationSummary>(`/b2b/organizations/${orgId}/summary`),
 
-  getTenantStatements: (orgId: number) =>
+  getTenantStatements: (orgId: string) =>
     apiFetch<{ statements: TenantStatement[] }>(
       `/b2b/organizations/${orgId}/tenant-statements`
     ),
@@ -180,7 +187,8 @@ export async function fetchSolarROI(
   householdId: number,
   monthlyKwh: number,
   systemKwp: number,
-  installCostLkr: number
+  installCostLkr: number,
+  horizonYears = 15
 ): Promise<SolarROIResponse> {
   try {
     return await apiFetch<SolarROIResponse>(
@@ -205,7 +213,7 @@ export async function fetchSolarROI(
     const calcPayback = (monthly: number) =>
       monthly > 0 ? Number((installCostLkr / (monthly * 12)).toFixed(1)) : 99;
 
-    const yearly_cashflow = Array.from({ length: 15 }, (_, idx) => {
+    const yearly_cashflow = Array.from({ length: horizonYears }, (_, idx) => {
       const year = idx + 1;
       return {
         year,

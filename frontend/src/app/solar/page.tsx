@@ -18,15 +18,16 @@ import { fetchSolarROI, SolarROIResponse } from "../lib/api";
 import { useLanguage } from "../lib/useLanguage";
 
 export default function SolarROIPage() {
-  useLanguage();
+  const { t } = useLanguage();
   const [monthlyKwh, setMonthlyKwh] = useState(220);
   const [systemKwp, setSystemKwp] = useState(3);
   const [installCostLkr, setInstallCostLkr] = useState(950000);
+  const [horizonYears, setHorizonYears] = useState<5 | 10 | 15 | 20 | 25>(15);
   const [roi, setRoi] = useState<SolarROIResponse | null>(null);
 
   useEffect(() => {
-    fetchSolarROI(1, monthlyKwh, systemKwp, installCostLkr).then(setRoi);
-  }, [monthlyKwh, systemKwp, installCostLkr]);
+    fetchSolarROI(1, monthlyKwh, systemKwp, installCostLkr, horizonYears).then(setRoi);
+  }, [monthlyKwh, systemKwp, installCostLkr, horizonYears]);
 
   return (
     <main className="min-h-screen px-4 py-6 sm:px-8 max-w-6xl mx-auto space-y-6">
@@ -37,13 +38,13 @@ export default function SolarROIPage() {
             className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
           >
             <ArrowLeft className="w-4 h-4" />
-            Dashboard
+            {t.backToDashboard}
           </Link>
           <span className="text-slate-300">|</span>
           <div className="flex items-center gap-2">
             <Sun className="w-5 h-5 text-amber-500" />
             <h1 className="text-xl font-bold text-slate-900">
-              Solar ROI &amp; Payback Dashboard
+              {t.solarTitle}
             </h1>
           </div>
         </div>
@@ -123,10 +124,33 @@ export default function SolarROIPage() {
 
       {/* Break-Even Chart */}
       {roi && (
-        <section className="p-5 rounded-xl border border-slate-200 bg-white">
-          <h2 className="font-semibold text-slate-900 mb-4">
-            15-Year Cumulative Cash Flow (LKR)
-          </h2>
+        <section className="p-5 rounded-xl border border-slate-200 bg-white space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-semibold text-slate-900">
+              {horizonYears}-Year Cumulative Cash Flow (LKR)
+            </h2>
+            <div className="flex items-center gap-1.5">
+              {([5, 10, 15, 20, 25] as const).map((yr) => (
+                <button
+                  key={yr}
+                  type="button"
+                  onClick={() => setHorizonYears(yr)}
+                  className={`px-2.5 py-1 rounded-lg text-xs font-medium transition ${
+                    horizonYears === yr
+                      ? "bg-slate-900 text-white"
+                      : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                  }`}
+                >
+                  {yr}y
+                </button>
+              ))}
+            </div>
+          </div>
+          {roi.is_fallback && (
+            <p className="text-xs text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2">
+              Fallback assumptions: 125 kWh/kWp/month generation, LKR 27/kWh Net Accounting export rate, LKR 31/kWh Net Plus feed-in tariff.
+            </p>
+          )}
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={roi.yearly_cashflow}>

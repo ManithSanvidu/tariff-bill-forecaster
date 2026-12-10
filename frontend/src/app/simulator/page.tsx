@@ -23,37 +23,41 @@ import { useLanguage } from "../lib/useLanguage";
 
 function estimateCebBill(kwh: number): { bill: number; slab: string } {
   const units = Math.max(0, Math.round(kwh));
+  if (units <= 30) {
+    return { bill: Math.round(units * 12 + 180), slab: "Slab 1A (0–30 kWh)" };
+  }
   if (units <= 60) {
-    return { bill: Math.round(units * 22 + 400), slab: "Slab 1 (0–60 kWh)" };
+    return {
+      bill: Math.round(30 * 12 + (units - 30) * 30 + 360),
+      slab: "Slab 1B (31–60 kWh)",
+    };
   }
   if (units <= 90) {
     return {
-      bill: Math.round(60 * 22 + (units - 60) * 35 + 650),
-      slab: "Slab 2 (61–90 kWh)",
+      bill: Math.round(units * 42 + 480),
+      slab: "Slab 2A (61–90 kWh)",
     };
   }
   if (units <= 120) {
     return {
-      bill: Math.round(60 * 22 + 30 * 35 + (units - 90) * 50 + 1000),
-      slab: "Slab 3 (91–120 kWh)",
+      bill: Math.round(90 * 42 + (units - 90) * 50 + 1180),
+      slab: "Slab 2B (91–120 kWh)",
     };
   }
   if (units <= 180) {
     return {
-      bill: Math.round(60 * 22 + 30 * 35 + 30 * 50 + (units - 120) * 62 + 1500),
-      slab: "Slab 4 (121–180 kWh)",
+      bill: Math.round(90 * 42 + (units - 90) * 50 + 1720),
+      slab: "Slab 2C (121–180 kWh)",
     };
   }
   return {
-    bill: Math.round(
-      60 * 22 + 30 * 35 + 30 * 50 + 60 * 62 + (units - 180) * 78 + 2000
-    ),
-    slab: "Slab 5 (180+ kWh)",
+    bill: Math.round(90 * 42 + 90 * 50 + (units - 180) * 75 + 2150),
+    slab: "Slab 2D (181+ kWh)",
   };
 }
 
 export default function SimulatorPage() {
-  useLanguage();
+  const { t } = useLanguage();
   const [data, setData] = useState<DisaggregationResponse | null>(null);
   const [acReductionHrs, setAcReductionHrs] = useState(1);
   const [pumpReductionCycles, setPumpReductionCycles] = useState(1);
@@ -101,13 +105,13 @@ export default function SimulatorPage() {
             className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
           >
             <ArrowLeft className="w-4 h-4" />
-            Dashboard
+            {t.backToDashboard}
           </Link>
           <span className="text-slate-300">|</span>
           <div className="flex items-center gap-2">
             <Sliders className="w-5 h-5 text-teal-700" />
             <h1 className="text-xl font-bold text-slate-900">
-              Interactive &quot;What-If&quot; Appliance Simulator
+              {t.simulatorTitle}
             </h1>
           </div>
         </div>
