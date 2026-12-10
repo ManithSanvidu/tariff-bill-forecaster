@@ -354,26 +354,26 @@ export default function Home() {
   return (
     <main className="min-h-screen p-4 sm:p-8 flex items-center justify-center font-sans hero-scenic-backdrop">
       {/* Outer Ledger Frame */}
-      <div className="w-full max-w-5xl apple-dock-card overflow-hidden relative">
+      <div className="w-full max-w-5xl tq-card overflow-hidden relative">
 
         {/* Top Utility Bar */}
-        <div className="bg-[#FAF9F5] px-4 sm:px-6 py-3.5 border-b border-[#E4E2DA] flex flex-wrap items-center justify-between gap-3 select-none">
+        <div className="bg-[#FAF9F5] px-4 sm:px-6 py-3.5 border-b border-[#E5E4DE] flex flex-wrap items-center justify-between gap-3 select-none">
           <div className="flex items-center space-x-2.5">
-            <div className="w-7 h-7 rounded-lg bg-[#0F2922] text-white flex items-center justify-center text-xs font-bold shadow-xs">
+            <div className="w-7 h-7 rounded-lg bg-[#102C24] text-white flex items-center justify-center text-xs font-bold shadow-xs">
               <Zap className="w-3.5 h-3.5 fill-white" />
             </div>
-            <span className="text-xs font-extrabold text-[#0F2922] tracking-tight uppercase">
+            <span className="text-xs font-extrabold text-[#102C24] tracking-tight uppercase">
               {t.utilityArbitrage}
             </span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
             {/* Utility Selector */}
-            <div className="bg-[#EFECE4] p-0.5 rounded-xl border border-[#E4E2DA] flex text-xs font-medium">
+            <div className="bg-[#EFECE4] p-0.5 rounded-xl border border-[#E5E4DE] flex text-xs font-medium">
               <button
                 onClick={() => setUtility("electricity")}
                 className={`px-3 py-1 rounded-lg flex items-center space-x-1 transition-all ${
-                  utility === "electricity" ? "bg-white text-[#0F2922] shadow-xs font-bold" : "text-[#5C6660] hover:text-[#0F2922]"
+                  utility === "electricity" ? "bg-white text-[#102C24] shadow-xs font-bold" : "text-[#5C6660] hover:text-[#102C24]"
                 }`}
               >
                 <Zap className="w-3 h-3 text-amber-500 fill-amber-500" />
@@ -382,7 +382,7 @@ export default function Home() {
               <button
                 onClick={() => setUtility("water")}
                 className={`px-3 py-1 rounded-lg flex items-center space-x-1 transition-all ${
-                  utility === "water" ? "bg-white text-[#0F2922] shadow-xs font-bold" : "text-[#5C6660] hover:text-[#0F2922]"
+                  utility === "water" ? "bg-white text-[#102C24] shadow-xs font-bold" : "text-[#5C6660] hover:text-[#102C24]"
                 }`}
               >
                 <Droplets className="w-3 h-3 text-[#0D9488]" />
@@ -392,7 +392,7 @@ export default function Home() {
 
             <button
               onClick={() => setIsAddModalOpen(true)}
-              className="apple-btn-black px-3.5 py-1.5 text-xs flex items-center space-x-1.5"
+              className="tq-btn-primary px-3.5 py-1.5 text-xs flex items-center space-x-1.5"
             >
               <PlusCircle className="w-3.5 h-3.5" />
               <span>{t.addReading}</span>
@@ -401,20 +401,20 @@ export default function Home() {
         </div>
 
         {/* User / Household Profile Header */}
-        <div className="p-4 sm:p-6 bg-white border-b border-[#E4E2DA] flex flex-wrap items-center justify-between gap-4">
+        <div className="p-4 sm:p-6 bg-white border-b border-[#E5E4DE] flex flex-wrap items-center justify-between gap-4">
           <div className="flex items-center space-x-3.5">
-            <div className="w-11 h-11 rounded-xl bg-[#0F2922] text-white flex items-center justify-center font-mono font-bold text-sm shadow-xs shrink-0">
+            <div className="w-11 h-11 rounded-xl bg-[#102C24] text-white flex items-center justify-center font-mono font-bold text-sm shadow-xs shrink-0">
               LK
             </div>
             <div>
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-sm sm:text-base font-extrabold text-[#0F2922] font-mono tabular-nums">
+                <h1 className="text-sm sm:text-base font-extrabold text-[#102C24] font-mono tabular-nums">
                   {t.household}: {householdId}
                 </h1>
-                <span className="text-[11px] font-semibold bg-[#FAF9F5] text-[#0F2922] px-2.5 py-0.5 rounded-lg border border-[#E4E2DA]">
+                <span className="text-[11px] font-semibold bg-[#FAF9F5] text-[#102C24] px-2.5 py-0.5 rounded-lg border border-[#E5E4DE]">
                   {currentUser?.district || "Colombo"} ({currentUser?.provider || "CEB"})
                 </span>
-                <span className="text-[11px] font-bold uppercase bg-[#0F2922] text-white px-2.5 py-0.5 rounded-lg">
+                <span className="text-[11px] font-bold uppercase bg-[#102C24] text-white px-2.5 py-0.5 rounded-lg">
                   {language === "si" ? "සිංහල" : language === "ta" ? "தமிழ்" : "English"}
                 </span>
               </div>
@@ -426,28 +426,28 @@ export default function Home() {
 
           <div className="flex flex-wrap items-center gap-2">
             {currentUser && (
-              <span className="hidden sm:inline-block text-xs font-semibold text-[#0F2922] bg-[#FAF9F5] border border-[#E4E2DA] px-3 py-1.5 rounded-lg">
+              <span className="hidden sm:inline-block text-xs font-semibold text-[#102C24] bg-[#FAF9F5] border border-[#E5E4DE] px-3 py-1.5 rounded-lg">
                 {currentUser.name}
               </span>
             )}
             <Link
               href="/"
-              className="px-3.5 py-1.5 rounded-lg border border-[#E4E2DA] bg-white hover:bg-[#FAF9F5] text-xs font-semibold text-[#0F2922] transition"
+              className="px-3.5 py-1.5 rounded-lg border border-[#E5E4DE] bg-white hover:bg-[#FAF9F5] text-xs font-semibold text-[#102C24] transition"
             >
               {t.backToHome}
             </Link>
             <button
               onClick={fetchData}
               disabled={loading}
-              className="px-3.5 py-1.5 rounded-lg border border-[#E4E2DA] bg-white hover:bg-[#FAF9F5] text-xs font-semibold text-[#0F2922] flex items-center space-x-1.5 transition"
+              className="px-3.5 py-1.5 rounded-lg border border-[#E5E4DE] bg-white hover:bg-[#FAF9F5] text-xs font-semibold text-[#102C24] flex items-center space-x-1.5 transition"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-[#0F2922] ${loading ? "animate-spin" : ""}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-[#102C24] ${loading ? "animate-spin" : ""}`} />
               <span>{t.refresh}</span>
             </button>
             <button
               onClick={() => setActiveTab(activeTab === "settings" ? "dashboard" : "settings")}
               className={`p-2 rounded-lg border ${
-                activeTab === "settings" ? "bg-[#0F2922] text-white border-[#0F2922]" : "border-[#E4E2DA] bg-white hover:bg-[#FAF9F5] text-[#0F2922]"
+                activeTab === "settings" ? "bg-[#102C24] text-white border-[#102C24]" : "border-[#E5E4DE] bg-white hover:bg-[#FAF9F5] text-[#102C24]"
               } transition`}
               title="Preferences & Localization"
             >
@@ -479,7 +479,7 @@ export default function Home() {
             <div className="flex items-center space-x-2 ml-4">
               <button
                 onClick={() => setIsAddModalOpen(true)}
-                className="apple-btn-black px-3.5 py-1 text-xs"
+                className="tq-btn-primary px-3.5 py-1 text-xs"
               >
                 {t.addReading}
               </button>
@@ -513,13 +513,13 @@ export default function Home() {
         )}
 
         {/* Tab Navigation Bar */}
-        <div className="px-4 sm:px-6 py-3 bg-[#FAF9F5] border-b border-[#E4E2DA] flex overflow-x-auto space-x-2 text-xs font-semibold">
+        <div className="px-4 sm:px-6 py-3 bg-[#FAF9F5] border-b border-[#E5E4DE] flex overflow-x-auto space-x-2 text-xs font-semibold">
           <button
             onClick={() => setActiveTab("dashboard")}
             className={`px-4 py-1.5 rounded-lg whitespace-nowrap transition ${
               activeTab === "dashboard"
-                ? "bg-[#0F2922] text-white shadow-xs"
-                : "text-[#5C6660] hover:text-[#0F2922] hover:bg-white/80"
+                ? "bg-[#102C24] text-white shadow-xs"
+                : "text-[#5C6660] hover:text-[#102C24] hover:bg-white/80"
             }`}
           >
             {t.tabForecaster}
@@ -528,8 +528,8 @@ export default function Home() {
             onClick={() => setActiveTab("trends")}
             className={`px-4 py-1.5 rounded-lg whitespace-nowrap transition ${
               activeTab === "trends"
-                ? "bg-[#0F2922] text-white shadow-xs"
-                : "text-[#5C6660] hover:text-[#0F2922] hover:bg-white/80"
+                ? "bg-[#102C24] text-white shadow-xs"
+                : "text-[#5C6660] hover:text-[#102C24] hover:bg-white/80"
             }`}
           >
             {t.tabTrends}
@@ -538,8 +538,8 @@ export default function Home() {
             onClick={() => setActiveTab("settings")}
             className={`px-4 py-1.5 rounded-lg whitespace-nowrap transition flex items-center space-x-1.5 ${
               activeTab === "settings"
-                ? "bg-[#0F2922] text-white shadow-xs"
-                : "text-[#5C6660] hover:text-[#0F2922] hover:bg-white/80"
+                ? "bg-[#102C24] text-white shadow-xs"
+                : "text-[#5C6660] hover:text-[#102C24] hover:bg-white/80"
             }`}
           >
             <span>{t.tabPreferences}</span>
@@ -636,40 +636,40 @@ export default function Home() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
                 {/* 1. Projected Month-End Units Card */}
-                <div className="apple-dock-card p-5 sm:p-6 flex flex-col justify-between border-t-2 border-t-[#0F2922]">
+                <div className="tq-card p-5 sm:p-6 flex flex-col justify-between border-t-2 border-t-[#102C24]">
                   <div className="flex items-center justify-between text-xs font-semibold">
                     <span className="uppercase tracking-wider text-[11px] text-[#5C6660]">{t.projectedMonthEndUnits}</span>
-                    <Zap className="w-4 h-4 text-[#0F2922] fill-[#0F2922]" />
+                    <Zap className="w-4 h-4 text-[#102C24] fill-[#102C24]" />
                   </div>
                   <div className="mt-3 flex items-baseline space-x-2">
-                    <span className="text-3xl font-extrabold font-mono tabular-nums text-[#0F2922] tracking-tight">
+                    <span className="text-3xl font-extrabold font-mono tabular-nums text-[#102C24] tracking-tight">
                       {projection?.has_readings === false
                         ? "0"
                         : `${Math.round(projection?.projection.units_low ?? 0)} to ${Math.round(projection?.projection.units_high ?? 0)}`}
                     </span>
                     <span className="text-xs font-semibold text-[#5C6660]">{t.unitsKwh}</span>
                   </div>
-                  <div className="mt-3 text-xs text-[#5C6660] bg-[#FAF9F5] border border-[#E4E2DA] p-2.5 rounded-xl flex items-center justify-between gap-2">
+                  <div className="mt-3 text-xs text-[#5C6660] bg-[#FAF9F5] border border-[#E5E4DE] p-2.5 rounded-xl flex items-center justify-between gap-2">
                     <span>
                       <span className="font-semibold">{t.likelyMedian}:</span>{" "}
-                      <strong className="text-[#0F2922] font-mono tabular-nums">
+                      <strong className="text-[#102C24] font-mono tabular-nums">
                         {projection?.has_readings === false ? "0.0 kWh" : `${projection?.projection.units_likely ?? "0.0"} kWh`}
                       </strong>
                     </span>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#0F2922] bg-white border border-[#E4E2DA] px-2 py-0.5 rounded-md">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#102C24] bg-white border border-[#E5E4DE] px-2 py-0.5 rounded-md">
                       {projection?.has_readings === false ? t.awaitingData : t.interval80}
                     </span>
                   </div>
                 </div>
 
                 {/* 2. Projected Month-End Bill Card (Deterministic Tariff Engine) */}
-                <div className="apple-dock-card p-5 sm:p-6 flex flex-col justify-between border-t-2 border-t-[#0D9488]">
+                <div className="tq-card p-5 sm:p-6 flex flex-col justify-between border-t-2 border-t-[#0D9488]">
                   <div className="flex items-center justify-between text-xs font-semibold">
                     <span className="uppercase tracking-wider text-[11px] text-[#5C6660]">{t.projectedBill}</span>
                     <TrendingUp className="w-4 h-4 text-[#0D9488]" />
                   </div>
                   <div className="mt-3 flex items-baseline space-x-2">
-                    <span className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-[#0F2922] tracking-tight">
+                    <span className="text-2xl sm:text-3xl font-extrabold font-mono tabular-nums text-[#102C24] tracking-tight">
                       {projection?.has_readings === false
                         ? "Rs. 0"
                         : `Rs. ${Math.round(projection?.projection.bill_low_lkr ?? 0).toLocaleString()} – Rs. ${Math.round(projection?.projection.bill_high_lkr ?? 0).toLocaleString()}`}
@@ -689,49 +689,49 @@ export default function Home() {
                 </div>
 
                 {/* 3. Cycle Progress & Run-rate */}
-                <div className="apple-dock-card p-5 sm:p-6 flex flex-col justify-between border-t-2 border-t-[#D97706]">
+                <div className="tq-card p-5 sm:p-6 flex flex-col justify-between border-t-2 border-t-[#D97706]">
                   <div className="flex items-center justify-between text-xs font-semibold">
                     <span className="uppercase tracking-wider text-[11px] text-[#5C6660]">{t.cycleElapsed}</span>
                     <Calendar className="w-4 h-4 text-[#D97706]" />
                   </div>
                   <div className="mt-3 flex items-baseline space-x-2">
-                    <span className="text-3xl font-extrabold font-mono tabular-nums text-[#0F2922] tracking-tight">
+                    <span className="text-3xl font-extrabold font-mono tabular-nums text-[#102C24] tracking-tight">
                       {projection?.days_elapsed ?? 0}
                     </span>
                     <span className="text-xs font-semibold text-[#5C6660] font-mono tabular-nums">
                       / 30 {t.days} ({projection?.remaining_days ?? 30} {t.daysLeft})
                     </span>
                   </div>
-                  <div className="mt-3 text-xs text-[#5C6660] bg-[#FAF9F5] border border-[#E4E2DA] p-2.5 rounded-xl">
+                  <div className="mt-3 text-xs text-[#5C6660] bg-[#FAF9F5] border border-[#E5E4DE] p-2.5 rounded-xl">
                     <span className="font-semibold">{t.recordedToDate}:</span>{" "}
-                    <strong className="text-[#0F2922] font-mono tabular-nums">{projection?.units_so_far ?? 0} units</strong>
+                    <strong className="text-[#102C24] font-mono tabular-nums">{projection?.units_so_far ?? 0} units</strong>
                   </div>
                 </div>
               </div>
 
               {/* Progress to Next Slab Boundary */}
-              <div className="apple-dock-card p-5 sm:p-6">
+              <div className="tq-card p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5 text-xs">
-                  <span className="font-bold text-[#0F2922] font-mono tabular-nums">
+                  <span className="font-bold text-[#102C24] font-mono tabular-nums">
                     {t.tariffSlabLevel}: {projection?.slab_status.current_slab ?? 0} Units
                   </span>
                   <span className="font-semibold text-[#5C6660] font-mono tabular-nums">
                     {t.approachingThreshold}: {projection?.slab_status.next_slab ?? 30} Units
                   </span>
                 </div>
-                <div className="w-full bg-[#EFECE4] rounded-full h-3 overflow-hidden border border-[#E4E2DA]">
+                <div className="w-full bg-[#EFECE4] rounded-full h-3 overflow-hidden border border-[#E5E4DE]">
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
                       (projection?.slab_status.progress_percent ?? 0) > 75
                         ? "bg-[#D97706]"
-                        : "bg-[#0F2922]"
+                        : "bg-[#102C24]"
                     }`}
                     style={{ width: `${projection?.slab_status.progress_percent ?? 0}%` }}
                   />
                 </div>
                 <div className="flex justify-between items-center mt-2 text-[11px] text-[#5C6660] font-mono tabular-nums">
                   <span>0 Units</span>
-                  <span className="font-semibold text-[#0F2922]">
+                  <span className="font-semibold text-[#102C24]">
                     {projection?.slab_status.progress_percent ?? 0}% {t.ofCurrentBlockConsumed}
                   </span>
                   <span>180+ Units</span>
@@ -739,7 +739,7 @@ export default function Home() {
               </div>
 
               {/* Disaggregation Card: Baseline vs Weather Driven */}
-              <div className="apple-dock-card p-6">
+              <div className="tq-card p-6">
                 <div className="flex items-center space-x-2 mb-4">
                   <CloudSun className="w-4 h-4 text-black" />
                   <h3 className="text-xs font-bold text-black uppercase tracking-wider">
@@ -777,17 +777,17 @@ export default function Home() {
 
           {/* TAB 2: TRENDS & WEATHER OVERLAY */}
           {activeTab === "trends" && (
-            <div className="apple-dock-card p-6 sm:p-8 space-y-4">
+            <div className="tq-card p-6 sm:p-8 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-base font-bold text-[#0F2922]">{t.historicalTrends}</h3>
+                  <h3 className="text-base font-bold text-[#102C24]">{t.historicalTrends}</h3>
                   <p className="text-xs text-gray-500 mt-0.5">
                     {t.historicalSubtitle}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3 text-xs">
-                  <span className="flex items-center space-x-1.5 text-[#0F2922] font-semibold">
-                    <TrendingUp className="w-3.5 h-3.5 text-[#0F2922]" />
+                  <span className="flex items-center space-x-1.5 text-[#102C24] font-semibold">
+                    <TrendingUp className="w-3.5 h-3.5 text-[#102C24]" />
                     <span>{t.unitsLabel}</span>
                   </span>
                   <span className="flex items-center space-x-1.5 text-amber-600 font-semibold">
@@ -840,10 +840,10 @@ export default function Home() {
 
           {/* TAB 3: SETTINGS & I18N */}
           {activeTab === "settings" && (
-            <div className="apple-dock-card p-5 sm:p-8 space-y-6">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E4E2DA] pb-4">
+            <div className="tq-card p-5 sm:p-8 space-y-6">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E4DE] pb-4">
                 <div>
-                  <h3 className="text-base font-extrabold text-[#0F2922]">{t.appPreferences}</h3>
+                  <h3 className="text-base font-extrabold text-[#102C24]">{t.appPreferences}</h3>
                   <p className="text-xs text-[#5C6660] mt-0.5">
                     {t.appPreferencesSubtitle}
                   </p>
@@ -857,14 +857,14 @@ export default function Home() {
               </div>
 
               {/* SETTING 1: WEEKLY REMINDER NOTIFICATIONS */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF9F5] border border-[#E4E2DA] border-l-4 border-l-[#D97706] space-y-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF9F5] border border-[#E5E4DE] border-l-4 border-l-[#D97706] space-y-4">
                 <div className="flex items-start justify-between gap-4">
                   <div className="space-y-1">
                     <div className="flex items-center space-x-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-[#0F2922] text-white flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-[#102C24] text-white flex items-center justify-center shrink-0">
                         <Bell className="w-4 h-4 text-amber-300" />
                       </div>
-                      <h4 className="text-sm font-bold text-[#0F2922]">{t.weeklyReminderTitle}</h4>
+                      <h4 className="text-sm font-bold text-[#102C24]">{t.weeklyReminderTitle}</h4>
                     </div>
                     <p className="text-xs text-[#5C6660] max-w-lg mt-1">
                       {t.weeklyReminderDesc}
@@ -887,7 +887,7 @@ export default function Home() {
                   </button>
                 </div>
 
-                <div className="pt-3 border-t border-[#E4E2DA] flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="pt-3 border-t border-[#E5E4DE] flex flex-wrap items-center justify-between gap-3 text-xs">
                   <div className="flex items-center space-x-2 text-[#5C6660]">
                     {weeklyReminder ? (
                       <CheckCircle2 className="w-3.5 h-3.5 text-[#0D9488] shrink-0" />
@@ -904,7 +904,7 @@ export default function Home() {
                       className={`px-3.5 py-1.5 rounded-lg border text-xs font-semibold transition ${
                         isWeekendSimulated
                           ? "bg-amber-100 text-amber-900 border-amber-300"
-                          : "bg-white text-[#0F2922] border-[#E4E2DA] hover:bg-[#EFECE4]"
+                          : "bg-white text-[#102C24] border-[#E5E4DE] hover:bg-[#EFECE4]"
                       }`}
                       title="Simulate weekend condition to test banner reminder"
                     >
@@ -914,7 +914,7 @@ export default function Home() {
                     <button
                       type="button"
                       onClick={handleSendTestNotification}
-                      className="apple-btn-secondary px-3.5 py-1.5 text-xs font-semibold"
+                      className="tq-btn-secondary px-3.5 py-1.5 text-xs font-semibold"
                     >
                       {t.testNotificationBtn}
                     </button>
@@ -923,14 +923,14 @@ export default function Home() {
               </div>
 
               {/* SETTING 2: LANGUAGE SELECTION (ENGLISH, SINHALA, TAMIL) */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF9F5] border border-[#E4E2DA] border-l-4 border-l-[#0D9488] space-y-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF9F5] border border-[#E5E4DE] border-l-4 border-l-[#0D9488] space-y-4">
                 <div className="flex items-start justify-between">
                   <div className="space-y-1">
                     <div className="flex items-center space-x-2.5">
-                      <div className="w-8 h-8 rounded-lg bg-[#0F2922] text-white flex items-center justify-center shrink-0">
+                      <div className="w-8 h-8 rounded-lg bg-[#102C24] text-white flex items-center justify-center shrink-0">
                         <Languages className="w-4 h-4 text-emerald-300" />
                       </div>
-                      <h4 className="text-sm font-bold text-[#0F2922]">{t.languageTitle}</h4>
+                      <h4 className="text-sm font-bold text-[#102C24]">{t.languageTitle}</h4>
                     </div>
                     <p className="text-xs text-[#5C6660]">
                       {t.languageDesc}
@@ -950,8 +950,8 @@ export default function Home() {
                       onClick={() => handleLanguageChange(item.code as Language)}
                       className={`p-4 rounded-xl border text-left transition-all ${
                         language === item.code
-                          ? "bg-[#0F2922] text-white border-[#0F2922] shadow-md"
-                          : "bg-white text-[#0F2922] border-[#E4E2DA] hover:border-[#0D9488]/60 hover:bg-white"
+                          ? "bg-[#102C24] text-white border-[#102C24] shadow-md"
+                          : "bg-white text-[#102C24] border-[#E5E4DE] hover:border-[#0D9488]/60 hover:bg-white"
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -959,7 +959,7 @@ export default function Home() {
                         {language === item.code ? (
                           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                         ) : (
-                          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#FAF9F5] border border-[#E4E2DA] text-[#5C6660]">
+                          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#FAF9F5] border border-[#E5E4DE] text-[#5C6660]">
                             {item.badge}
                           </span>
                         )}
@@ -973,14 +973,14 @@ export default function Home() {
               </div>
 
               {/* SETTING 3: ACCOUNT SESSION & SWITCH HOUSEHOLD */}
-              <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF9F5] border border-[#E4E2DA] border-l-4 border-l-[#0F2922] space-y-4">
+              <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF9F5] border border-[#E5E4DE] border-l-4 border-l-[#102C24] space-y-4">
                 <div className="flex items-start justify-between">
                   <div className="space-y-1">
                     <div className="flex items-center space-x-2.5">
                       <div className="w-8 h-8 rounded-lg bg-red-50 border border-red-200 text-red-700 flex items-center justify-center shrink-0">
                         <LogOut className="w-4 h-4" />
                       </div>
-                      <h4 className="text-sm font-bold text-[#0F2922]">{t.accountSessionTitle}</h4>
+                      <h4 className="text-sm font-bold text-[#102C24]">{t.accountSessionTitle}</h4>
                     </div>
                     <p className="text-xs text-gray-600">
                       Logged in as <strong>{currentUser ? currentUser.name : "Household Profile"}</strong> ({currentUser ? currentUser.email : householdId}).
@@ -1002,7 +1002,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => handleLogout(true)}
-                    className="apple-btn-secondary px-4 py-2 text-xs font-bold flex items-center space-x-2"
+                    className="tq-btn-secondary px-4 py-2 text-xs font-bold flex items-center space-x-2"
                   >
                     <UserPlus className="w-4 h-4 text-black" />
                     <span>{t.switchAccount}</span>
@@ -1025,7 +1025,7 @@ export default function Home() {
       {/* Add Reading Modal (with Mandatory OCR Human Confirmation Step) */}
       {isAddModalOpen && (
         <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-md apple-dock-card shadow-2xl overflow-hidden transform transition-all">
+          <div className="w-full max-w-md tq-card shadow-2xl overflow-hidden transform transition-all">
 
             {/* Modal Title Bar */}
             <div className="bg-white/60 px-5 py-3.5 border-b border-black/[0.06] flex items-center justify-between">
@@ -1141,7 +1141,7 @@ export default function Home() {
                     </button>
                     <button
                       type="submit"
-                      className="apple-btn-black px-5 py-2 text-xs"
+                      className="tq-btn-primary px-5 py-2 text-xs"
                     >
                       {t.confirmSaveBtn}
                     </button>
