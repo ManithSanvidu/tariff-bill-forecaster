@@ -65,6 +65,7 @@ class MLConsumptionForecaster:
         remaining_days: int = 15,
         remaining_forecast_cdd: float = 12.0,
         previous_cycle_units: Optional[float] = None,
+        readings_count: Optional[int] = None,
     ) -> Dict[str, Any]:
         """
         Predicts consumption strictly in units.
@@ -110,8 +111,15 @@ class MLConsumptionForecaster:
         # Enforce physical bounds: cannot be less than units already consumed
         predicted_likely = max(units_so_far, predicted_likely)
 
-        # Calibrated 80% interval: uncertainty naturally shrinks to 0 as remaining days approach 0
-        uncertainty_factor = (float(remaining_days) / float(total_cycle_days)) * 0.18
+        # Calibrated 80% interval: uncertainty naturally shrinks as remaining days approach 0
+        # and tightens further as more meter readings are logged in the current cycle.
+        time_factor = float(remaining_days) / float(total_cycle_days)
+        reading_density_factor = (
+            1.0 / (1.0 + 0.12 * max(0, readings_count - 1))
+            if readings_count is not None and readings_count > 1
+            else 1.0
+        )
+        uncertainty_factor = time_factor * reading_density_factor * 0.18
         low_units = max(units_so_far, predicted_likely * (1.0 - uncertainty_factor))
         high_units = predicted_likely * (1.0 + uncertainty_factor)
 
