@@ -358,7 +358,7 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen p-4 sm:p-8 flex items-center justify-center font-sans hero-scenic-backdrop">
+    <main className="min-h-screen p-4 sm:p-8 flex flex-col items-center justify-center font-sans hero-scenic-backdrop">
       {/* Outer Ledger Frame */}
       <div className="w-full max-w-5xl tq-card overflow-hidden relative">
 
@@ -1159,6 +1159,67 @@ export default function Home() {
           </div>
         </div>
       )}
+
+      {/* Member 3: Analytics & Sustainability Suite */}
+      <section className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="p-5 rounded-2xl border border-black/10 bg-white/80 backdrop-blur-sm space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="text-sm font-bold text-gray-900">
+              {t.greenScoreTitle}
+            </h3>
+            <span className="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800">
+              Preview · Illustrative (Colombo)
+            </span>
+          </div>
+          <p className="text-xs text-gray-600">
+            Your household uses 14% less electricity than similar homes in your climate zone.
+          </p>
+          <div className="flex items-center justify-between text-xs pt-1">
+            <span className="text-gray-500">Conservation Streak: 3 months</span>
+            <span className="font-mono font-semibold text-teal-700">
+              Est. 42.5 kg CO₂e saved
+            </span>
+          </div>
+        </div>
+
+        <div className="p-5 rounded-2xl border border-black/10 bg-white/80 backdrop-blur-sm flex flex-col justify-between gap-4">
+          <div className="space-y-1">
+            <h3 className="text-sm font-bold text-gray-900">
+              Interactive Tools &amp; Monthly Carbon PDF
+            </h3>
+            <p className="text-xs text-gray-600">
+              Simulate appliance savings, calculate Solar ROI, manage B2B properties, or export your monthly PDF report.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2 no-print">
+            <a
+              href="/simulator"
+              className="px-3 py-1.5 rounded-full bg-teal-700 text-white text-xs font-medium hover:bg-teal-800"
+            >
+              What-If Simulator
+            </a>
+            <a
+              href="/solar"
+              className="px-3 py-1.5 rounded-full bg-amber-600 text-white text-xs font-medium hover:bg-amber-700"
+            >
+              Solar ROI
+            </a>
+            <a
+              href="/b2b"
+              className="px-3 py-1.5 rounded-full bg-slate-900 text-white text-xs font-medium hover:bg-slate-800"
+            >
+              B2B Portal
+            </a>
+            <button
+              type="button"
+              onClick={() => window.print()}
+              className="px-3 py-1.5 rounded-full border border-black/15 text-xs font-semibold text-gray-800 hover:bg-black/5"
+            >
+              {t.exportMonthlyPdf}
+            </button>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

@@ -94,6 +94,33 @@ export interface Translations {
   likelyBill: string;
   deterministicBadge: string;
   noUsageYet: string;
+  backToDashboard: string;
+  b2bPortalTitle: string;
+  simulatorTitle: string;
+  solarTitle: string;
+  greenScoreTitle: string;
+  exportMonthlyPdf: string;
+  switchOrg: string;
+  b2bCreateOrg: string;
+  b2bLoadOrg: string;
+  b2bFindOrgs: string;
+  b2bAddProperty: string;
+  b2bAddMeter: string;
+  b2bStatements: string;
+  b2bExportCsv: string;
+  b2bNoStatements: string;
+  b2bSearchBtn: string;
+  simPreviewBadge: string;
+  simProjectedUsage: string;
+  simProjectedBill: string;
+  simEstSavings: string;
+  simAdjustHabits: string;
+  simChartTitle: string;
+  solarPreviewBadge: string;
+  solarMonthlyUsage: string;
+  solarSystemSize: string;
+  solarInstallCost: string;
+  solarCashFlowTitle: string;
 }
 
 export const translations: Record<Language, Translations> = {
@@ -189,7 +216,34 @@ export const translations: Record<Language, Translations> = {
     awaitingData: "Awaiting Data",
     likelyBill: "Likely Bill",
     deterministicBadge: "Deterministic",
-    noUsageYet: "No usage yet"
+    noUsageYet: "No usage yet",
+    backToDashboard: "Dashboard",
+    b2bPortalTitle: "B2B Multi-Property & Tenant Portal",
+    simulatorTitle: 'Interactive "What-If" Appliance Simulator',
+    solarTitle: "Solar ROI & Payback Dashboard",
+    greenScoreTitle: "Neighborhood Green Score",
+    exportMonthlyPdf: "Export Monthly PDF",
+    switchOrg: "Switch Org",
+    b2bCreateOrg: "Create Organization",
+    b2bLoadOrg: "Load Existing Organization",
+    b2bFindOrgs: "Find Your Organizations",
+    b2bAddProperty: "Add Property",
+    b2bAddMeter: "Add Sub-Meter",
+    b2bStatements: "Tenant Utility Statements",
+    b2bExportCsv: "Export CSV",
+    b2bNoStatements: "No tenant statements yet. Add a property and meter above.",
+    b2bSearchBtn: "Search",
+    simPreviewBadge: "Preview Mode (Awaiting ML Disaggregation API)",
+    simProjectedUsage: "Projected Monthly Usage",
+    simProjectedBill: "Projected Bill",
+    simEstSavings: "Estimated Monthly Savings",
+    simAdjustHabits: "Adjust Daily Appliance Habits",
+    simChartTitle: "Current vs. Simulated Bill (LKR)",
+    solarPreviewBadge: "Preview Mode (Awaiting Solar ROI API)",
+    solarMonthlyUsage: "Monthly Usage (kWh)",
+    solarSystemSize: "System Size (kWp)",
+    solarInstallCost: "Installation Cost (LKR)",
+    solarCashFlowTitle: "Cumulative Cash Flow (LKR)"
   },
   si: {
     appName: "TariffArbitrage.lk",
@@ -283,7 +337,34 @@ export const translations: Record<Language, Translations> = {
     awaitingData: "දත්ත බලාපොරොත්තුවෙන්",
     likelyBill: "අපේක්ෂිත බිල",
     deterministicBadge: "නිශ්චිත ගණනය",
-    noUsageYet: "තවම භාවිතයක් නැත"
+    noUsageYet: "තවම භාවිතයක් නැත",
+    backToDashboard: "පුවරුව",
+    b2bPortalTitle: "B2B බහු-දේපළ සහ කුලී නිවැසි ද්වාරය",
+    simulatorTitle: '"What-If" උපකරණ අනුකරණය',
+    solarTitle: "සූර්ය බලශක්ති ROI පුවරුව",
+    greenScoreTitle: "අසල්වැසි හරිත ලකුණු",
+    exportMonthlyPdf: "මාසික PDF බාගන්න",
+    switchOrg: "ආයතනය මාරු කරන්න",
+    b2bCreateOrg: "ආයතනයක් සාදන්න",
+    b2bLoadOrg: "පවතින ආයතනයක් පූරණය කරන්න",
+    b2bFindOrgs: "ඔබේ ආයතන සොයන්න",
+    b2bAddProperty: "දේපළක් එක් කරන්න",
+    b2bAddMeter: "උප-මීටරයක් එක් කරන්න",
+    b2bStatements: "කුලී නිවැසි උපයෝගිතා ප්‍රකාශන",
+    b2bExportCsv: "CSV බාගන්න",
+    b2bNoStatements: "තවම ප්‍රකාශන නැත. ඉහත දේපළක් සහ මීටරයක් එක් කරන්න.",
+    b2bSearchBtn: "සොයන්න",
+    simPreviewBadge: "පෙරදසුන් ප්‍රකාරය (ML API බලාපොරොත්තුවෙන්)",
+    simProjectedUsage: "පුරෝකථනය කළ මාසික භාවිතය",
+    simProjectedBill: "පුරෝකථනය කළ බිල",
+    simEstSavings: "ඇස්තමේන්තුගත මාසික ඉතිරිය",
+    simAdjustHabits: "දෛනික උපකරණ භාවිතය සකසන්න",
+    simChartTitle: "වත්මන් සහ අනුකරණ බිල (LKR)",
+    solarPreviewBadge: "පෙරදසුන් ප්‍රකාරය (Solar ROI API බලාපොරොත්තුවෙන්)",
+    solarMonthlyUsage: "මාසික භාවිතය (kWh)",
+    solarSystemSize: "පද්ධති ප්‍රමාණය (kWp)",
+    solarInstallCost: "ස්ථාපන පිරිවැය (LKR)",
+    solarCashFlowTitle: "සමුච්චිත මුදල් ප්‍රවාහය (LKR)"
   },
   ta: {
     appName: "TariffArbitrage.lk",
@@ -377,6 +458,33 @@ export const translations: Record<Language, Translations> = {
     awaitingData: "தரவுக்காக காத்திருக்கிறது",
     likelyBill: "எதிர்பார்க்கப்படும் பில்",
     deterministicBadge: "துல்லிய கணக்கீடு",
-    noUsageYet: "இன்னும் பயன்பாடு இல்லை"
+    noUsageYet: "இன்னும் பயன்பாடு இல்லை",
+    backToDashboard: "முகப்பு",
+    b2bPortalTitle: "B2B பல-சொத்து மற்றும் குத்தகைதாரர் தளம்",
+    simulatorTitle: '"What-If" சாதன உருவகப்படுத்தி',
+    solarTitle: "சூரிய சக்தி ROI பலகை",
+    greenScoreTitle: "அண்டை பசுமை மதிப்பெண்",
+    exportMonthlyPdf: "மாதாந்திர PDF பதிவிறக்கு",
+    switchOrg: "நிறுவனத்தை மாற்று",
+    b2bCreateOrg: "நிறுவனத்தை உருவாக்கு",
+    b2bLoadOrg: "ஏற்கனவே உள்ள நிறுவனத்தை ஏற்று",
+    b2bFindOrgs: "உங்கள் நிறுவனங்களைத் தேடுங்கள்",
+    b2bAddProperty: "சொத்தைச் சேர்",
+    b2bAddMeter: "துணை மீட்டரைச் சேர்",
+    b2bStatements: "குத்தகைதாரர் பயன்பாட்டு அறிக்கைகள்",
+    b2bExportCsv: "CSV ஏற்றுமதி",
+    b2bNoStatements: "இன்னும் அறிக்கைகள் இல்லை. மேலே சொத்து மற்றும் மீட்டரைச் சேர்க்கவும்.",
+    b2bSearchBtn: "தேடு",
+    simPreviewBadge: "முன்னோட்ட பயன்முறை (ML API காத்திருக்கிறது)",
+    simProjectedUsage: "எதிர்பார்க்கப்படும் மாதாந்திர பயன்பாடு",
+    simProjectedBill: "எதிர்பார்க்கப்படும் பில்",
+    simEstSavings: "மதிப்பிடப்பட்ட மாதாந்திர சேமிப்பு",
+    simAdjustHabits: "தினசரி சாதன பயன்பாட்டை மாற்றுங்கள்",
+    simChartTitle: "தற்போதைய vs உருவகப்படுத்தப்பட்ட பில் (LKR)",
+    solarPreviewBadge: "முன்னோட்ட பயன்முறை (Solar ROI API காத்திருக்கிறது)",
+    solarMonthlyUsage: "மாதாந்திர பயன்பாடு (kWh)",
+    solarSystemSize: "அமைப்பு அளவு (kWp)",
+    solarInstallCost: "நிறுவல் செலவு (LKR)",
+    solarCashFlowTitle: "திரட்டப்பட்ட பணப்புழக்கம் (LKR)"
   }
 };
