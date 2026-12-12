@@ -9,7 +9,7 @@ Endpoints:
 - GET /tariffs/{utility}
 """
 
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import List, Optional, Dict, Any, Tuple
 from fastapi import FastAPI, Depends, HTTPException, Query, UploadFile, File
 from fastapi.responses import JSONResponse
@@ -218,27 +218,123 @@ def add_meter_reading(reading: ReadingCreateRequest, db: Session = Depends(get_d
     }
 
 
+_rapid_ocr_instance = None
+
+
+def _get_rapid_ocr():
+    global _rapid_ocr_instance
+    if _rapid_ocr_instance is None:
+        from rapidocr_onnxruntime import RapidOCR
+        _rapid_ocr_instance = RapidOCR()
+    return _rapid_ocr_instance
+
+
+def _extract_kwh_from_ocr_results(results) -> tuple[float | None, float, str]:
+    """Select the most likely kWh meter reading from RapidOCR [(box, text, score), ...] output."""
+    if not results:
+        return None, 0.0, ""
+
+    raw_lines = [str(item[1]).strip() for item in results if len(item) >= 2 and str(item[1]).strip()]
+    raw_text = " | ".join(raw_lines)
+
+    # Ignore common meter nameplate units that are not the cumulative kWh reading
+    spec_pattern = re.compile(r"\b\d+(?:\.\d+)?\s*(?:v|hz|a|amp|imp|w|kw|va|var)\b", re.IGNORECASE)
+    kwh_pattern = re.compile(r"kwh", re.IGNORECASE)
+    num_pattern = re.compile(r"\b(\d{2,7}(?:[.,]\d{1,2})?)\b")
+
+    best_score = -1.0
+    best_val = None
+    best_conf = 0.85
+
+    for item in results:
+        if len(item) < 3:
+            continue
+        box, text, conf = item[0], str(item[1]).strip(), float(item[2])
+        if not text:
+            continue
+
+        # Estimate bounding box height as a proxy for digit prominence
+        try:
+            ys = [pt[1] for pt in box]
+            box_height = max(ys) - min(ys)
+        except Exception:
+            box_height = 20.0
+
+        # Skip pure nameplate spec tokens like "230V", "50Hz", "1600 imp/kWh"
+        cleaned = spec_pattern.sub("", text)
+        has_kwh = bool(kwh_pattern.search(text))
+
+        for match in num_pattern.finditer(cleaned):
+            num_str = match.group(1).replace(",", ".")
+            try:
+                val = float(num_str)
+            except ValueError:
+                continue
+            if not (0 < val < 1_000_000):
+                continue
+
+            score = conf * 10.0 + min(box_height / 10.0, 10.0)
+            if "." in num_str:
+                score += 4.0
+            if len(num_str.split(".")[0]) >= 4:
+                score += 3.0
+            if has_kwh:
+                score += 5.0
+
+            if score > best_score:
+                best_score = score
+                best_val = val
+                best_conf = round(min(max(conf, 0.5), 0.99), 2)
+
+    return best_val, best_conf, raw_text
+
+
 @app.post("/ocr/extract", response_model=OCRExtractResponse)
 async def extract_ocr_meter_reading(file: UploadFile = File(...)):
     """
-    Extracts candidate reading from meter image using pluggable OCR engine (tesseract, mock, heuristics).
+    Extracts candidate reading from meter image using RapidOCR (primary),
+    optional Tesseract, or heuristics fallback.
     NEVER writes to the database. Candidate must be presented to user for manual confirmation.
     """
-    ocr_engine = os.getenv("OCR_ENGINE", "tesseract").lower().strip()
+    ocr_engine = os.getenv("OCR_ENGINE", "rapidocr").lower().strip()
     tesseract_path = os.getenv("TESSERACT_PATH", "tesseract").strip()
 
     candidate = None
     confidence = 0.85
     raw_text = ""
+    contents = await file.read()
 
-    if ocr_engine == "tesseract":
+    if ocr_engine in ("rapidocr", "tesseract", "auto"):
+        try:
+            import io
+            import numpy as np
+            from PIL import Image, ImageOps
+
+            image = Image.open(io.BytesIO(contents))
+            image = ImageOps.exif_transpose(image).convert("RGB")
+            img_np = np.array(image)
+
+            ocr = _get_rapid_ocr()
+            results, _ = ocr(img_np)
+            candidate, confidence, raw_text = _extract_kwh_from_ocr_results(results)
+
+            # Retry with grayscale + autocontrast if first pass found no valid number
+            if candidate is None:
+                gray = ImageOps.autocontrast(image.convert("L")).convert("RGB")
+                results_retry, _ = ocr(np.array(gray))
+                candidate, confidence, retry_text = _extract_kwh_from_ocr_results(results_retry)
+                if retry_text:
+                    raw_text = retry_text
+        except Exception as e:
+            raw_text = f"[RapidOCR error: {str(e)}]"
+
+    if candidate is None and ocr_engine == "tesseract":
         try:
             import io
             from PIL import Image
             import pytesseract
 
             pytesseract.pytesseract.tesseract_cmd = tesseract_path
-            contents = await file.read()
             image = Image.open(io.BytesIO(contents))
             extracted = pytesseract.image_to_string(image).strip()
             raw_text = extracted
@@ -508,26 +604,100 @@ def get_household_alerts(
     }
 
 
+def _build_past_month_trends(
+    db: Session,
+    household_id: str,
+    utility_type: str,
+    weather_client: OpenMeteoClient,
+    lat: float,
+    lon: float,
+) -> List[Dict[str, Any]]:
+    """Build daily consumption vs weather overlay for the past 30 days."""
+    end_d = date.today()
+    start_d = end_d - timedelta(days=29)
+
+    weather_by_date: Dict[str, Dict[str, float]] = {}
+    try:
+        bundle = weather_client.get_weather_bundle(
+            lat=lat, lon=lon, start_date=start_d.isoformat(), end_date=end_d.isoformat()
+        )
+        for day in bundle.get("days", []):
+            d_str = day.get("date")
+            if d_str:
+                weather_by_date[d_str] = {
+                    "mean_temp": round(float(day.get("temp_mean", 28.5)), 1),
+                    "rainfall_mm": round(float(day.get("precip_sum", 0.0)), 1),
+                }
+    except Exception:
+        pass
+
+    readings = (
+        db.query(MeterReading)
+        .filter_by(household_id=household_id, utility_type=utility_type)
+        .order_by(MeterReading.reading_date.asc(), MeterReading.created_at.asc())
+        .all()
+    )
+
+    # Collapse multiple readings on the same date to the latest reading of that date
+    by_date: Dict[date, float] = {}
+    for r in readings:
+        by_date[r.reading_date] = float(r.cumulative_reading)
+
+    sorted_dates = sorted(by_date.keys())
+    daily_units: Dict[date, float] = {}
+    for i in range(1, len(sorted_dates)):
+        d_prev, d_curr = sorted_dates[i - 1], sorted_dates[i]
+        span = (d_curr - d_prev).days
+        if span <= 0:
+            continue
+        delta = max(0.0, by_date[d_curr] - by_date[d_prev])
+        per_day = delta / span
+        for offset in range(1, span + 1):
+            day_dt = d_prev + timedelta(days=offset)
+            if start_d <= day_dt <= end_d:
+                daily_units[day_dt] = round(per_day, 2)
+
+    trends: List[Dict[str, Any]] = []
+    for offset in range(30):
+        cur = start_d + timedelta(days=offset)
+        cur_iso = cur.isoformat()
+        w = weather_by_date.get(cur_iso, {"mean_temp": 28.5, "rainfall_mm": 0.0})
+        trends.append({
+            "cycle": cur.strftime("%b %d"),
+            "date": cur_iso,
+            "units": daily_units.get(cur),
+            "bill_lkr": 0.0,
+            "mean_temp": w["mean_temp"],
+            "rainfall_mm": w["rainfall_mm"],
+        })
+    return trends
+
+
 @app.get("/households/{household_id}/trends")
 def get_household_trends(
     household_id: str,
     utility_type: str = "electricity",
+    period: str = "monthly",
     db: Session = Depends(get_db)
 ):
     """
-    Returns monthly cycles with temperature and rainfall overlay for Recharts.
-    Only returns actual cycles if present.
+    Returns monthly cycles or past-month daily consumption with temperature and rainfall overlay for Recharts.
     """
+    hh = db.query(Household).filter_by(id=household_id).first()
+    lat = getattr(hh, "latitude", 6.9271) if hh else 6.9271
+    lon = getattr(hh, "longitude", 79.8612) if hh else 79.8612
+    weather_client = OpenMeteoClient()
+
+    if period == "past_month":
+        trends = _build_past_month_trends(db, household_id, utility_type, weather_client, lat, lon)
+        return {"household_id": household_id, "period": period, "trends": trends}
+
     cycles = (
         db.query(BillingCycle)
         .filter_by(household_id=household_id, utility_type=utility_type)
         .order_by(BillingCycle.start_date.asc())
         .all()
     )
-    hh = db.query(Household).filter_by(id=household_id).first()
-    lat = getattr(hh, "latitude", 6.9271) if hh else 6.9271
-    lon = getattr(hh, "longitude", 79.8612) if hh else 79.8612
-    weather_client = OpenMeteoClient()
 
     def _cycle_weather(start_d: date, end_d: date) -> Tuple[float, float]:
         try:

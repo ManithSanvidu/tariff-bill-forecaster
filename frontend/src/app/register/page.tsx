@@ -3,7 +3,9 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Zap, Lock, Mail, User, MapPin, ArrowRight, ShieldCheck } from "lucide-react";
+import { Zap, Lock, Mail, User, ArrowRight } from "lucide-react";
+import Navbar from "@/components/Navbar";
+import { FadeInUp } from "@/components/MotionPrimitives";
 
 import { API_BASE_URL } from "../lib/api";
 import { useLanguage } from "../lib/useLanguage";
@@ -56,81 +58,97 @@ export default function RegisterPage() {
   };
 
   return (
-    <main className="min-h-screen p-4 sm:p-8 flex items-center justify-center font-sans hero-scenic-backdrop">
-      <div className="w-full max-w-md apple-dock-card overflow-hidden shadow-2xl p-8 sm:p-9 relative">
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-block group mb-3">
-            <div className="w-12 h-12 mx-auto rounded-xl bg-[#0F2922] text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
-              <Zap className="w-6 h-6 fill-white" />
+    <div className="min-h-screen bg-[#F6F6F3] text-[#151515]">
+      <Navbar />
+
+      <main className="mx-auto flex max-w-md flex-col justify-center px-4 py-12 sm:py-16">
+        <FadeInUp>
+          <div className="tq-card p-8 sm:p-10">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#102C24] text-white">
+                <Zap className="h-4 w-4 text-[#19B89A]" />
+              </div>
+              <span className="text-sm font-semibold text-[#777873]">
+                Create household
+              </span>
             </div>
-          </Link>
-          <h1 className="text-2xl font-extrabold text-[#0F2922] tracking-tight">{t.registerTitle}</h1>
-          <p className="text-xs text-[#5C6660] mt-1.5">
-            {t.registerSubtitle}
-          </p>
-        </div>
 
-        {error && (
-          <div className="mb-5 p-3.5 bg-red-50 border border-red-200 text-red-700 text-xs rounded-2xl flex items-center space-x-2">
-            <span>{error}</span>
-          </div>
-        )}
+            <h1 className="mt-6 text-3xl font-extrabold tracking-tight text-[#151515]">
+              {t.registerTitle}
+            </h1>
+            <p className="mt-2 text-sm text-[#777873]">
+              {t.registerSubtitle}
+            </p>
 
-        <form onSubmit={handleRegister} className="space-y-3.5 text-xs font-medium">
-          <div>
-            <label className="block font-bold text-gray-700 mb-1">Your Name / Residence Nickname</label>
-            <div className="relative">
-              <input
-                type="text"
-                required
-                placeholder="e.g. Priyantha Family"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 border border-black/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-black bg-white/80"
-              />
-              <User className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-            </div>
-          </div>
+            {error && (
+              <div className="mt-5 rounded-2xl border border-[#D94C45]/30 bg-[#D94C45]/10 px-4 py-3 text-xs font-medium text-[#D94C45]">
+                {error}
+              </div>
+            )}
 
-          <div>
-            <label className="block font-bold text-gray-700 mb-1">Email Address</label>
-            <div className="relative">
-              <input
-                type="email"
-                required
-                placeholder="priyantha@example.lk"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 border border-black/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-black bg-white/80"
-              />
-              <Mail className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-            </div>
-          </div>
+            <form onSubmit={handleRegister} className="mt-7 space-y-4">
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#777873]">
+                  Your Name / Residence Nickname
+                </label>
+                <div className="relative mt-2">
+                  <User className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#777873]" />
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Priyantha Family"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="w-full rounded-2xl border border-[#E5E4DE] bg-[#F6F6F3] py-3 pl-11 pr-4 text-sm text-[#151515] outline-none transition-colors focus:border-[#102C24] focus:bg-white"
+                  />
+                </div>
+              </div>
 
-          <div>
-            <label className="block font-bold text-gray-700 mb-1">Password</label>
-            <div className="relative">
-              <input
-                type="password"
-                required
-                autoComplete="new-password"
-                placeholder="Create a password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 border border-black/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-black bg-white/80"
-              />
-              <Lock className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" />
-            </div>
-          </div>
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#777873]">
+                  Email Address
+                </label>
+                <div className="relative mt-2">
+                  <Mail className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#777873]" />
+                  <input
+                    type="email"
+                    required
+                    placeholder="priyantha@example.lk"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    className="w-full rounded-2xl border border-[#E5E4DE] bg-[#F6F6F3] py-3 pl-11 pr-4 text-sm text-[#151515] outline-none transition-colors focus:border-[#102C24] focus:bg-white"
+                  />
+                </div>
+              </div>
 
-          <div className="grid grid-cols-2 gap-3 pt-1">
-            <div>
-              <label className="block font-bold text-gray-700 mb-1">District</label>
-              <select
-                value={district}
-                onChange={(e) => setDistrict(e.target.value)}
-                className="w-full px-3 py-2 border border-black/10 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-black"
-              >
+              <div>
+                <label className="block text-xs font-semibold uppercase tracking-wider text-[#777873]">
+                  Password
+                </label>
+                <div className="relative mt-2">
+                  <Lock className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-[#777873]" />
+                  <input
+                    type="password"
+                    required
+                    autoComplete="new-password"
+                    placeholder="Create a password"
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    className="w-full rounded-2xl border border-[#E5E4DE] bg-[#F6F6F3] py-3 pl-11 pr-4 text-sm text-[#151515] outline-none transition-colors focus:border-[#102C24] focus:bg-white"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 pt-1">
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#777873]">
+                    District
+                  </label>
+                  <select
+                    value={district}
+                    onChange={(e) => setDistrict(e.target.value)}
+                    className="mt-2 w-full rounded-2xl border border-[#E5E4DE] bg-[#F6F6F3] px-3.5 py-3 text-xs font-medium text-[#151515] outline-none transition-colors focus:border-[#102C24] focus:bg-white"
+                  >
                 <option value="Ampara">Ampara</option>
                 <option value="Anuradhapura">Anuradhapura</option>
                 <option value="Badulla">Badulla</option>
@@ -159,48 +177,49 @@ export default function RegisterPage() {
               </select>
             </div>
 
-            <div>
-              <label className="block font-bold text-gray-700 mb-1">Provider</label>
-              <select
-                value={provider}
-                onChange={(e) => setProvider(e.target.value)}
-                className="w-full px-3 py-2 border border-black/10 rounded-xl text-xs bg-white focus:outline-none focus:ring-2 focus:ring-black"
+                <div>
+                  <label className="block text-xs font-semibold uppercase tracking-wider text-[#777873]">
+                    Provider
+                  </label>
+                  <select
+                    value={provider}
+                    onChange={(e) => setProvider(e.target.value)}
+                    className="mt-2 w-full rounded-2xl border border-[#E5E4DE] bg-[#F6F6F3] px-3.5 py-3 text-xs font-medium text-[#151515] outline-none transition-colors focus:border-[#102C24] focus:bg-white"
+                  >
+                    <option value="CEB">CEB (Ceylon Electricity Board)</option>
+                    <option value="LECO">LECO (Lanka Electricity Co.)</option>
+                  </select>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="tq-btn-primary mt-2 flex w-full items-center justify-center gap-2 py-3.5 text-sm disabled:opacity-50"
               >
-                <option value="CEB">CEB (Ceylon Electricity Board)</option>
-                <option value="LECO">LECO (Lanka Electricity Co.)</option>
-              </select>
+                {loading ? (
+                  <span>Creating Household Account...</span>
+                ) : (
+                  <>
+                    <span>Complete Registration</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </>
+                )}
+              </button>
+            </form>
+
+            <div className="mt-7 border-t border-[#E5E4DE] pt-6 text-center text-xs text-[#777873]">
+              Already registered?{" "}
+              <Link
+                href="/login"
+                className="font-semibold text-[#102C24] hover:underline"
+              >
+                Sign In Here
+              </Link>
             </div>
           </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full apple-btn-black py-3 text-xs flex items-center justify-center space-x-2 mt-4 disabled:opacity-50"
-          >
-            {loading ? (
-              <span>Creating Household Account...</span>
-            ) : (
-              <>
-                <span>Complete Registration</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </>
-            )}
-          </button>
-        </form>
-
-        <div className="mt-6 pt-5 border-t border-black/[0.06] text-center text-xs text-gray-500">
-          Already registered?{" "}
-          <Link href="/login" className="font-bold text-black hover:underline">
-            Sign In Here
-          </Link>
-        </div>
-
-        <div className="mt-4 text-center">
-          <Link href="/" className="text-xs text-gray-400 hover:text-black transition">
-            ← Back to Home
-          </Link>
-        </div>
-      </div>
-    </main>
+        </FadeInUp>
+      </main>
+    </div>
   );
 }

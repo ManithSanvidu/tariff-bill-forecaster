@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import Navbar from "@/components/Navbar";
 import {
   Bell,
   Settings,
@@ -101,6 +102,7 @@ export default function Home() {
   const [projection, setProjection] = useState<ProjectionData | null>(null);
   const [alerts, setAlerts] = useState<AlertData[]>([]);
   const [trends, setTrends] = useState<any[]>([]);
+  const [trendPeriod, setTrendPeriod] = useState<"past_month" | "monthly">("past_month");
 
   // Add reading modal state
   const [isAddModalOpen, setIsAddModalOpen] = useState(false);
@@ -255,7 +257,9 @@ export default function Home() {
         setAlerts(aData.alerts || []);
       }
 
-      const trendRes = await fetch(`${API_BASE_URL}/households/${householdId}/trends?utility_type=${utility}`);
+      const trendRes = await fetch(
+        `${API_BASE_URL}/households/${householdId}/trends?utility_type=${utility}&period=${trendPeriod}`
+      );
       if (trendRes.ok) {
         const tData = await trendRes.json();
         setTrends(tData.trends || []);
@@ -269,7 +273,7 @@ export default function Home() {
 
   useEffect(() => {
     fetchData();
-  }, [householdId, utility]);
+  }, [householdId, utility, trendPeriod]);
 
   // Handle OCR extract from real camera / uploaded photo
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -358,9 +362,11 @@ export default function Home() {
   };
 
   return (
-    <main className="min-h-screen p-4 sm:p-8 flex flex-col items-center justify-center font-sans hero-scenic-backdrop">
-      {/* Outer Ledger Frame */}
-      <div className="w-full max-w-5xl tq-card overflow-hidden relative">
+    <div className="min-h-screen bg-[#F6F6F3] text-[#151515] font-sans">
+      <Navbar />
+      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8 flex flex-col items-center">
+        {/* Outer Ledger Frame */}
+        <div className="w-full tq-card overflow-hidden relative">
 
         {/* Top Utility Bar */}
         <div className="bg-[#FAF9F5] px-4 sm:px-6 py-3.5 border-b border-[#E5E4DE] flex flex-wrap items-center justify-between gap-3 select-none">
@@ -791,6 +797,30 @@ export default function Home() {
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3 text-xs">
+                  <div className="inline-flex rounded-lg border border-gray-200 bg-gray-50 p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setTrendPeriod("past_month")}
+                      className={`px-2.5 py-1 rounded-md font-semibold transition-colors ${
+                        trendPeriod === "past_month"
+                          ? "bg-[#102C24] text-white"
+                          : "text-gray-600 hover:text-[#102C24]"
+                      }`}
+                    >
+                      Past Month (30d)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setTrendPeriod("monthly")}
+                      className={`px-2.5 py-1 rounded-md font-semibold transition-colors ${
+                        trendPeriod === "monthly"
+                          ? "bg-[#102C24] text-white"
+                          : "text-gray-600 hover:text-[#102C24]"
+                      }`}
+                    >
+                      Monthly Cycles
+                    </button>
+                  </div>
                   <span className="flex items-center space-x-1.5 text-[#102C24] font-semibold">
                     <TrendingUp className="w-3.5 h-3.5 text-[#102C24]" />
                     <span>{t.unitsLabel}</span>
@@ -807,8 +837,8 @@ export default function Home() {
                   <LineChart data={trends}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#f0edf5" />
                     <XAxis dataKey="cycle" stroke="#9ca3af" fontSize={11} />
-                    <YAxis yAxisId="left" stroke="#000000" fontSize={11} domain={[40, 80]} />
-                    <YAxis yAxisId="right" orientation="right" stroke="#f59e0b" fontSize={11} domain={[25, 35]} />
+                    <YAxis yAxisId="left" stroke="#000000" fontSize={11} domain={["auto", "auto"]} />
+                    <YAxis yAxisId="right" orientation="right" stroke="#f59e0b" fontSize={11} domain={["auto", "auto"]} />
                     <Tooltip
                       contentStyle={{
                         backgroundColor: "#ffffff",
@@ -824,8 +854,9 @@ export default function Home() {
                       dataKey="units"
                       stroke="#000000"
                       strokeWidth={2.5}
-                      dot={{ r: 4, fill: "#000000" }}
-                      name="Units (kWh)"
+                      dot={{ r: 3, fill: "#000000" }}
+                      connectNulls
+                      name={trendPeriod === "past_month" ? "Daily Units (kWh)" : "Units (kWh)"}
                     />
                     <Line
                       yAxisId="right"
@@ -1220,6 +1251,7 @@ export default function Home() {
           </div>
         </div>
       </section>
-    </main>
+      </main>
+    </div>
   );
 }

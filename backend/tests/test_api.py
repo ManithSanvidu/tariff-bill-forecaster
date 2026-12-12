@@ -105,3 +105,18 @@ def test_projection_and_anti_slab_alert():
     alerts = alert_res.json()["alerts"]
     assert len(alerts) > 0
     assert "At your current pace" in alerts[0]["message"] or "You are on track" in alerts[0]["message"] or "approaching" in alerts[0]["message"]
+
+
+def test_trends_past_month():
+    res = client.get("/households/TEST_HH_001/trends?utility_type=electricity&period=past_month")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["household_id"] == "TEST_HH_001"
+    assert data["period"] == "past_month"
+    assert len(data["trends"]) == 30
+    for point in data["trends"]:
+        assert "cycle" in point
+        assert "date" in point
+        assert "mean_temp" in point
+        assert "rainfall_mm" in point
+
