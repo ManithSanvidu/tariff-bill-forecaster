@@ -28,8 +28,10 @@ import {
   UserPlus
 } from "lucide-react";
 import {
-  LineChart,
+  ComposedChart,
   Line,
+  Area,
+  Bar,
   XAxis,
   YAxis,
   Tooltip,
@@ -832,44 +834,87 @@ export default function Home() {
                 </div>
               </div>
 
-              <div className="h-64 w-full pt-4">
-                <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={trends}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#f0edf5" />
-                    <XAxis dataKey="cycle" stroke="#9ca3af" fontSize={11} />
-                    <YAxis yAxisId="left" stroke="#000000" fontSize={11} domain={["auto", "auto"]} />
-                    <YAxis yAxisId="right" orientation="right" stroke="#f59e0b" fontSize={11} domain={["auto", "auto"]} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: "#ffffff",
-                        borderRadius: "16px",
-                        border: "1px solid rgba(0,0,0,0.08)",
-                        fontSize: "12px",
-                        boxShadow: "0 10px 25px rgba(0,0,0,0.1)"
-                      }}
-                    />
-                    <Line
-                      yAxisId="left"
-                      type="monotone"
-                      dataKey="units"
-                      stroke="#000000"
-                      strokeWidth={2.5}
-                      dot={{ r: 3, fill: "#000000" }}
-                      connectNulls
-                      name={trendPeriod === "past_month" ? "Daily Units (kWh)" : "Units (kWh)"}
-                    />
-                    <Line
-                      yAxisId="right"
-                      type="monotone"
-                      dataKey="mean_temp"
-                      stroke="#f59e0b"
-                      strokeWidth={2}
-                      strokeDasharray="4 4"
-                      dot={{ r: 3, fill: "#f59e0b" }}
-                      name="Mean Temp (°C)"
-                    />
-                  </LineChart>
-                </ResponsiveContainer>
+              <div className="w-full pt-4" style={{ minHeight: 280 }}>
+                {trends.length === 0 ? (
+                  <div className="h-[280px] flex items-center justify-center text-sm text-gray-400 border border-dashed border-gray-200 rounded-2xl">
+                    No trend data available yet. Log meter readings to see consumption vs weather.
+                  </div>
+                ) : (
+                  <ResponsiveContainer width="100%" height={280}>
+                    <ComposedChart data={trends} margin={{ top: 10, right: 12, left: 0, bottom: 0 }}>
+                      <defs>
+                        <linearGradient id="unitsFill" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#102C24" stopOpacity={0.22} />
+                          <stop offset="95%" stopColor="#102C24" stopOpacity={0.02} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#f0edf5" />
+                      <XAxis
+                        dataKey="cycle"
+                        stroke="#9ca3af"
+                        fontSize={11}
+                        tickLine={false}
+                        minTickGap={16}
+                      />
+                      <YAxis
+                        yAxisId="left"
+                        stroke="#102C24"
+                        fontSize={11}
+                        tickLine={false}
+                        domain={[0, "auto"]}
+                      />
+                      <YAxis
+                        yAxisId="right"
+                        orientation="right"
+                        stroke="#f59e0b"
+                        fontSize={11}
+                        tickLine={false}
+                        domain={["dataMin - 2", "dataMax + 2"]}
+                      />
+                      <Tooltip
+                        contentStyle={{
+                          backgroundColor: "#ffffff",
+                          borderRadius: "16px",
+                          border: "1px solid rgba(0,0,0,0.08)",
+                          fontSize: "12px",
+                          boxShadow: "0 10px 25px rgba(0,0,0,0.1)"
+                        }}
+                      />
+                      <Legend wrapperStyle={{ fontSize: "12px", paddingTop: "8px" }} />
+                      <Bar
+                        yAxisId="left"
+                        dataKey="rainfall_mm"
+                        fill="#93c5fd"
+                        fillOpacity={0.45}
+                        radius={[4, 4, 0, 0]}
+                        barSize={trendPeriod === "past_month" ? 8 : 20}
+                        name="Rainfall (mm)"
+                      />
+                      <Area
+                        yAxisId="left"
+                        type="monotone"
+                        dataKey="units"
+                        stroke="#102C24"
+                        strokeWidth={2.5}
+                        fill="url(#unitsFill)"
+                        dot={{ r: 3, fill: "#102C24" }}
+                        activeDot={{ r: 5 }}
+                        connectNulls
+                        name={trendPeriod === "past_month" ? "Daily Units (kWh)" : "Units (kWh)"}
+                      />
+                      <Line
+                        yAxisId="right"
+                        type="monotone"
+                        dataKey="mean_temp"
+                        stroke="#f59e0b"
+                        strokeWidth={2}
+                        strokeDasharray="4 4"
+                        dot={{ r: 2.5, fill: "#f59e0b" }}
+                        name="Mean Temp (°C)"
+                      />
+                    </ComposedChart>
+                  </ResponsiveContainer>
+                )}
               </div>
             </div>
           )}
