@@ -78,6 +78,24 @@ def _authorize_org_access(db: Session, org_id: str, user: User) -> Organization:
     return org
 
 
+@router.get("/organizations")
+def list_organizations(
+    q: Optional[str] = Query(default=None),
+    user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    query = db.query(Organization).filter_by(owner_user_id=user.id)
+    if q and q.strip():
+        query = query.filter(Organization.name.ilike(f"%{q.strip()}%"))
+    orgs = query.all()
+    return {
+        "organizations": [
+            {"id": o.id, "name": o.name, "plan_tier": o.plan_tier}
+            for o in orgs
+        ]
+    }
+
+
 @router.post("/organizations", status_code=status.HTTP_201_CREATED)
 def create_organization(
     req: OrganizationCreateRequest,
@@ -227,14 +245,19 @@ def get_organization_summary(
     today = date.today()
     cycle_start = today.replace(day=1)
     statements = _build_tenant_statements(db, org_id, utility_type, cycle_start, today)
+    props = db.query(Property).filter_by(organization_id=org.id).all()
     return {
         "organization_id": org.id,
         "organization_name": org.name,
         "utility_type": utility_type,
-        "property_count": db.query(Property).filter_by(organization_id=org.id).count(),
+        "property_count": len(props),
         "meter_count": len(statements),
         "total_units": round(sum(s["units_consumed"] for s in statements), 2),
         "total_bill_lkr": round(sum(s["total_bill_lkr"] for s in statements), 2),
+        "properties": [
+            {"id": p.id, "name": p.name, "address": p.address}
+            for p in props
+        ],
         "meters": statements,
     }
 
