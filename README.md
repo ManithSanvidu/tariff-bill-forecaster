@@ -18,7 +18,6 @@ A mobile-friendly web application for Sri Lankan households that predicts end-of
 │   │   ├── services/        # Open-Meteo client, data cleaner, alert engine
 │   │   └── tariff_engine/   # Pure Python deterministic tariff engine
 │   ├── tariffs/             # Versioned JSON tariff schedules (CEB, Water)
-│   ├── alembic/             # Database migrations
 │   └── tests/               # pytest test suite
 ├── frontend/                # Next.js App Router (TypeScript + Tailwind CSS + Recharts)
 ├── data/                    # Synthetic benchmarks & cached weather data
@@ -46,11 +45,11 @@ This automatically launches both:
 #### 1. Start the FastAPI Backend
 
 ```bash
+# Activate the virtual environment (Windows, from repo root)
+.venv\Scripts\activate
+
 # Navigate to the backend directory
 cd backend
-
-# Activate the virtual environment (Windows)
-.venv\Scripts\activate
 
 # Start the FastAPI server
 uvicorn main:app --host 127.0.0.1 --port 8000 --reload
@@ -77,4 +76,4 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ```bash
 .venv\Scripts\python.exe -m pytest backend/tests -v
 ```
-All 18 tests cover tariff boundary calculations, OCR confirmation enforcement, ML alerts, and DB schema.
+All 39 tests cover tariff boundary calculations, cycle boundaries, OCR confirmation enforcement, ML prediction accuracy, platform endpoints, and DB schema.

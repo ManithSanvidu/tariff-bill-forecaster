@@ -6,7 +6,7 @@ import hashlib
 import hmac
 import os
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Dict, Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, Request, status
@@ -118,7 +118,7 @@ def _activate_subscription(
         raise HTTPException(status_code=404, detail="User not found.")
 
     sub = db.query(Subscription).filter_by(user_id=user_id, status="active").first()
-    period_end = datetime.utcnow() + timedelta(days=30)
+    period_end = datetime.now(timezone.utc) + timedelta(days=30)
     if sub:
         sub.plan_tier = plan_tier
         sub.payment_provider = provider

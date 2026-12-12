@@ -29,11 +29,14 @@ def test_post_api_readings_with_mocked_open_meteo():
         "weather_source": "open-meteo",
     }
 
+    import uuid
+    hh_id = f"CONTRACT_TEST_HH_{uuid.uuid4().hex[:8]}"
+
     with patch("app.api.routes.OpenMeteoClient.get_weather_bundle", return_value=mock_bundle):
         res = client.post(
             "/api/readings",
             json={
-                "household_id": "CONTRACT_TEST_HH",
+                "household_id": hh_id,
                 "utility_type": "electricity",
                 "cumulative_reading": 45.0,
                 "reading_date": "2026-12-10",
@@ -55,6 +58,6 @@ def test_post_api_readings_with_mocked_open_meteo():
         assert "slab_breakdown" in data["bill"]
         assert "triggered" in data["alert"]
 
-        get_res = client.get("/api/projection?account_id=CONTRACT_TEST_HH&utility_type=electricity")
+        get_res = client.get(f"/api/projection?account_id={hh_id}&utility_type=electricity")
         assert get_res.status_code == 200
         assert get_res.json()["cycle"]["days_elapsed"] == 10

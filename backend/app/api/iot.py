@@ -7,7 +7,7 @@ meter reading ingestion (bypassing manual OCR confirmation).
 import hashlib
 import secrets
 import uuid
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
@@ -150,7 +150,7 @@ def ingest_iot_reading(
         confirmed_by_user=True,
         notes=req.notes or f"Auto-ingested from {device.provider} ({device.device_name})",
     )
-    device.last_seen_at = datetime.utcnow()
+    device.last_seen_at = datetime.now(timezone.utc)
     db.add(reading)
     db.commit()
     db.refresh(reading)

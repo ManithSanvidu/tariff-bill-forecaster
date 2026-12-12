@@ -9,7 +9,7 @@ Endpoints:
 - GET /tariffs/{utility}
 """
 
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import List, Optional, Dict, Any, Tuple
 from fastapi import FastAPI, Depends, HTTPException, Query, UploadFile, File
 from fastapi.responses import JSONResponse
@@ -144,7 +144,7 @@ def health_check():
         "status": "healthy",
         "service": "Tiered Utility Tariff Predictor API",
         "version": "1.0.0",
-        "timestamp": datetime.utcnow().isoformat(),
+        "timestamp": datetime.now(timezone.utc).isoformat(),
     }
 
 
